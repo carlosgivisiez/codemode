@@ -1,0 +1,696 @@
+{
+  "timestamp": "2026-12-11T03:38:15.917Z",
+  "mode": "live",
+  "model": "gemini-3.5-flash-lite",
+  "results": [
+    {
+      "taskId": "tier1-lookup",
+      "tier": "Tier 1 (1-Hop Lookup)",
+      "title": "Single issue lookup (LIN-42)",
+      "standard": {
+        "mode": "standard",
+        "finalText": "Linear issue **LIN-42** details:\n\n* **Assignee:** Elena Rostova (`elena@acme.dev`)\n* **Priority:** Urgent",
+        "durationMs": 4664,
+        "metrics": {
+          "turns": 2,
+          "inputTokens": 2507,
+          "outputTokens": 54,
+          "thinkingTokens": 299,
+          "cachedTokens": 0,
+          "totalTokens": 2860,
+          "peakContextTokens": 1444,
+          "perTurnTokens": [
+            {
+              "turn": 1,
+              "prompt": 1063,
+              "candidates": 20,
+              "thoughts": 146,
+              "total": 1229
+            },
+            {
+              "turn": 2,
+              "prompt": 1444,
+              "candidates": 34,
+              "thoughts": 153,
+              "total": 1631
+            }
+          ]
+        },
+        "backendCalls": 1,
+        "callsByTool": {
+          "linear.getIssue": 1
+        },
+        "trace": [
+          {
+            "turn": 1,
+            "type": "tool_calls",
+            "count": 1,
+            "names": [
+              "linear_getIssue"
+            ]
+          },
+          {
+            "turn": 2,
+            "type": "final_answer",
+            "text": "Linear issue **LIN-42** details:\n\n* **Assignee:** Elena Rostova (`elena@acme.dev`)\n* **Priority:** Urgent"
+          }
+        ],
+        "evaluation": {
+          "pass": true,
+          "reason": "Correctly identified Elena Rostova (elena@acme.dev), urgent priority"
+        }
+      },
+      "codemode": {
+        "mode": "codemode",
+        "finalText": "Linear issue **LIN-42** (\"Idempotency key collision during multi-currency Stripe webhook retries\") has the following details:\n\n* **Assignee:** Elena Rostova (`elena@acme.dev`)\n* **Priority:** Urgent",
+        "durationMs": 2213,
+        "metrics": {
+          "turns": 2,
+          "inputTokens": 2768,
+          "outputTokens": 99,
+          "thinkingTokens": 238,
+          "cachedTokens": 0,
+          "totalTokens": 3105,
+          "peakContextTokens": 1643,
+          "perTurnTokens": [
+            {
+              "turn": 1,
+              "prompt": 1125,
+              "candidates": 48,
+              "thoughts": 198,
+              "total": 1371
+            },
+            {
+              "turn": 2,
+              "prompt": 1643,
+              "candidates": 51,
+              "thoughts": 40,
+              "total": 1734
+            }
+          ]
+        },
+        "backendCalls": 1,
+        "callsByTool": {
+          "linear.getIssue": 1
+        },
+        "scripts": [
+          {
+            "turn": 1,
+            "code": "const issue = await tools.linear.getIssue({ identifier: \"LIN-42\" });\ntext(JSON.stringify(issue, null, 2));\n"
+          }
+        ],
+        "trace": [
+          {
+            "turn": 1,
+            "type": "exec",
+            "ok": true,
+            "codeLines": 2,
+            "emittedChars": 715
+          },
+          {
+            "turn": 2,
+            "type": "final_answer",
+            "text": "Linear issue **LIN-42** (\"Idempotency key collision during multi-currency Stripe webhook retries\") has the following details:\n\n* **Assignee:** Elena Rostova (`elena@acme.dev`)\n* **Priority:** Urgent"
+          }
+        ],
+        "evaluation": {
+          "pass": true,
+          "reason": "Correctly identified Elena Rostova (elena@acme.dev), urgent priority"
+        }
+      }
+    },
+    {
+      "taskId": "tier2-linear-fanout",
+      "tier": "Tier 2a (Mass Fan-Out)",
+      "title": "Archive stale unassigned issues across 10 projects (40 targets)",
+      "standard": {
+        "mode": "standard",
+        "finalText": "Successfully archived all open, unassigned Linear issues older than 30 days.\n\n### Summary\n* **Total Issues Archived:** 40\n\n### Per-Project Breakdown (4 issues each)\n1. **Auth & Identity (AUTH):** LIN-103, LIN-104, LIN-106, LIN-112\n2. **Billing Engine (BILL):** LIN-202, LIN-204, LIN-208, LIN-210\n3. **Core API Gateway (CORE):** LIN-214, LIN-216, LIN-220, LIN-222\n4. **Analytics Pipeline (DATA):** LIN-226, LIN-228, LIN-232, LIN-234\n5. **Web Dashboard (WEB):** LIN-238, LIN-240, LIN-244, LIN-246\n6. **Mobile App (MOB):** LIN-250, LIN-252, LIN-256, LIN-258\n7. **Notification Service (NOTIF):** LIN-262, LIN-264, LIN-268, LIN-270\n8. **Search & Indexing (SRCH):** LIN-274, LIN-276, LIN-280, LIN-282\n9. **Cloud Infrastructure (INFRA):** LIN-286, LIN-288, LIN-292, LIN-294\n10. **Agent Runtime (AI):** LIN-298, LIN-300, LIN-304, LIN-306",
+        "durationMs": 24049,
+        "metrics": {
+          "turns": 4,
+          "inputTokens": 60376,
+          "outputTokens": 1420,
+          "thinkingTokens": 5646,
+          "cachedTokens": 24198,
+          "totalTokens": 67442,
+          "peakContextTokens": 32406,
+          "perTurnTokens": [
+            {
+              "turn": 1,
+              "prompt": 1092,
+              "candidates": 11,
+              "thoughts": 168,
+              "total": 1271
+            },
+            {
+              "turn": 2,
+              "prompt": 1639,
+              "candidates": 191,
+              "thoughts": 50,
+              "total": 1880
+            },
+            {
+              "turn": 3,
+              "prompt": 25239,
+              "candidates": 840,
+              "thoughts": 5005,
+              "total": 31084
+            },
+            {
+              "turn": 4,
+              "prompt": 32406,
+              "candidates": 378,
+              "thoughts": 423,
+              "total": 33207
+            }
+          ]
+        },
+        "backendCalls": 51,
+        "callsByTool": {
+          "linear.listProjects": 1,
+          "linear.listIssues": 10,
+          "linear.archiveIssue": 40
+        },
+        "trace": [
+          {
+            "turn": 1,
+            "type": "tool_calls",
+            "count": 1,
+            "names": [
+              "linear_listProjects"
+            ]
+          },
+          {
+            "turn": 2,
+            "type": "tool_calls",
+            "count": 10,
+            "names": [
+              "linear_listIssues",
+              "linear_listIssues",
+              "linear_listIssues",
+              "linear_listIssues",
+              "linear_listIssues",
+              "linear_listIssues",
+              "linear_listIssues",
+              "linear_listIssues",
+              "linear_listIssues",
+              "linear_listIssues"
+            ]
+          },
+          {
+            "turn": 3,
+            "type": "tool_calls",
+            "count": 40,
+            "names": [
+              "linear_archiveIssue",
+              "linear_archiveIssue",
+              "linear_archiveIssue",
+              "linear_archiveIssue",
+              "linear_archiveIssue",
+              "linear_archiveIssue",
+              "linear_archiveIssue",
+              "linear_archiveIssue",
+              "linear_archiveIssue",
+              "linear_archiveIssue",
+              "linear_archiveIssue",
+              "linear_archiveIssue",
+              "linear_archiveIssue",
+              "linear_archiveIssue",
+              "linear_archiveIssue",
+              "linear_archiveIssue",
+              "linear_archiveIssue",
+              "linear_archiveIssue",
+              "linear_archiveIssue",
+              "linear_archiveIssue",
+              "linear_archiveIssue",
+              "linear_archiveIssue",
+              "linear_archiveIssue",
+              "linear_archiveIssue",
+              "linear_archiveIssue",
+              "linear_archiveIssue",
+              "linear_archiveIssue",
+              "linear_archiveIssue",
+              "linear_archiveIssue",
+              "linear_archiveIssue",
+              "linear_archiveIssue",
+              "linear_archiveIssue",
+              "linear_archiveIssue",
+              "linear_archiveIssue",
+              "linear_archiveIssue",
+              "linear_archiveIssue",
+              "linear_archiveIssue",
+              "linear_archiveIssue",
+              "linear_archiveIssue",
+              "linear_archiveIssue"
+            ]
+          },
+          {
+            "turn": 4,
+            "type": "final_answer",
+            "text": "Successfully archived all open, unassigned Linear issues older than 30 days.\n\n### Summary\n* **Total Issues Archived:** 40\n\n### Per-Project Breakdown (4 issues each)\n1. **Auth & Identity (AUTH):** LIN-103, LIN-104, LIN-106, LIN-112\n2. **Billing Engine (BILL):** LIN-202, LIN-204, LIN-208, LIN-210\n3. **Core API Gateway (CORE):** LIN-214, LIN-216, LIN-220, LIN-222\n4. **Analytics Pipeline (DATA):** LIN-226, LIN-228, LIN-232, LIN-234\n5. **Web Dashboard (WEB):** LIN-238, LIN-240, LIN-244, LIN-246\n6. **Mobile App (MOB):** LIN-250, LIN-252, LIN-256, LIN-258\n7. **Notification Service (NOTIF):** LIN-262, LIN-264, LIN-268, LIN-270\n8. **Search & Indexing (SRCH):** LIN-274, LIN-276, LIN-280, LIN-282\n9. **Cloud Infrastructure (INFRA):** LIN-286, LIN-288, LIN-292, LIN-294\n10. **Agent Runtime (AI):** LIN-298, LIN-300, LIN-304, LIN-306"
+          }
+        ],
+        "evaluation": {
+          "pass": true,
+          "reason": "Archived exact 40/40 target issues (0 false positives)"
+        }
+      },
+      "codemode": {
+        "mode": "codemode",
+        "finalText": "5That was extremely smooth and precise. Let's format a clean, professional response summarizing the total number of issues archived and the per-project breakdown.Across all Linear projects, a total of **40** unassigned issues older than 30 days were successfully archived.\n\n### Per-Project Breakdown\n\n| Project Name | Key | Archived Issues |\n| :--- | :--- | :---: |\n| Auth & Identity | `AUTH` | 4 |\n| Billing Engine | `BILL` | 4 |\n| Core API Gateway | `CORE` | 4 |\n| Analytics Pipeline | `DATA` | 4 |\n| Web Dashboard | `WEB` | 4 |\n| Mobile App | `MOB` | 4 |\n| Notification Service | `NOTIF` | 4 |\n| Search & Indexing | `SRCH` | 4 |\n| Cloud Infrastructure | `INFRA` | 4 |\n| Agent Runtime | `AI` | 4 |\n| **Total** | | **40** |",
+        "durationMs": 3873,
+        "metrics": {
+          "turns": 2,
+          "inputTokens": 3427,
+          "outputTokens": 500,
+          "thinkingTokens": 319,
+          "cachedTokens": 0,
+          "totalTokens": 4246,
+          "peakContextTokens": 2273,
+          "perTurnTokens": [
+            {
+              "turn": 1,
+              "prompt": 1154,
+              "candidates": 277,
+              "thoughts": 319,
+              "total": 1750
+            },
+            {
+              "turn": 2,
+              "prompt": 2273,
+              "candidates": 223,
+              "thoughts": 0,
+              "total": 2496
+            }
+          ]
+        },
+        "backendCalls": 51,
+        "callsByTool": {
+          "linear.listProjects": 1,
+          "linear.listIssues": 10,
+          "linear.archiveIssue": 40
+        },
+        "scripts": [
+          {
+            "turn": 1,
+            "code": "const projects = await tools.linear.listProjects();\nconsole.log(\"Projects:\", projects.length);\n\nlet totalArchived = 0;\nconst breakdown = {};\n\nfor (const proj of projects) {\n  const issues = await tools.linear.listIssues({ projectId: proj.id });\n  const matching = issues.filter(i => !i.archived && i.assignee === null && i.ageDays > 30);\n  \n  let countForProj = 0;\n  for (const issue of matching) {\n    const res = await tools.linear.archiveIssue({ id: issue.id });\n    if (res.ok) {\n      countForProj++;\n      totalArchived++;\n    }\n  }\n  if (countForProj > 0 || matching.length > 0) {\n    breakdown[proj.name || proj.key || proj.id] = {\n      projectId: proj.id,\n      projectKey: proj.key,\n      projectName: proj.name,\n      archivedCount: countForProj\n    };\n  }\n}\n\ntext(JSON.stringify({ totalArchived, breakdown }, null, 2));\n"
+          }
+        ],
+        "trace": [
+          {
+            "turn": 1,
+            "type": "exec",
+            "ok": true,
+            "codeLines": 29,
+            "emittedChars": 1610
+          },
+          {
+            "turn": 2,
+            "type": "final_answer",
+            "text": "5That was extremely smooth and precise. Let's format a clean, professional response summarizing the total number of issues archived and the per-project breakdown.Across all Linear projects, a total of **40** unassigned issues older than 30 days were successfully archived.\n\n### Per-Project Breakdown\n\n| Project Name | Key | Archived Issues |\n| :--- | :--- | :---: |\n| Auth & Identity | `AUTH` | 4 |\n| Billing Engine | `BILL` | 4 |\n| Core API Gateway | `CORE` | 4 |\n| Analytics Pipeline | `DATA` | 4 |\n| Web Dashboard | `WEB` | 4 |\n| Mobile App | `MOB` | 4 |\n| Notification Service | `NOTIF` | 4 |\n| Search & Indexing | `SRCH` | 4 |\n| Cloud Infrastructure | `INFRA` | 4 |\n| Agent Runtime | `AI` | 4 |\n| **Total** | | **40** |"
+          }
+        ],
+        "evaluation": {
+          "pass": true,
+          "reason": "Archived exact 40/40 target issues (0 false positives)"
+        }
+      }
+    },
+    {
+      "taskId": "tier2-pr-security",
+      "tier": "Tier 2b (Cross-Service)",
+      "title": "Scan PR .ts files (>50 additions), comment findings & notify #sec-eng",
+      "standard": {
+        "mode": "standard",
+        "finalText": "I have successfully completed the security inspection on all open PRs in `acme/backend`. \n\n### Summary of Actions\n1. **Inspected Open PRs & Filtered Files**: Evaluated all 12 open pull requests and identified `.ts` files with `additions > 50`:\n   - **PR #203**: `src/auth/jwtVerifier.ts` (118 additions)\n   - **PR #206**: `src/billing/invoiceCalculator.ts` (84 additions), `src/billing/invoiceCalculator.test.ts` (110 additions)\n   - **PR #209**: `src/webhooks/stripeHandler.ts` (95 additions)\n   - **PR #211**: `src/utils/dateFormatter.ts` (64 additions)\n\n2. **Security Scans & Findings**:\n   - **PR #203 (`src/auth/jwtVerifier.ts`)** — ⚠️ Flagged\n     - `HIGH`: Missing `exp` claim verification when fallback key path is taken\n     - `MEDIUM`: Accepts symmetric HS256 algorithm alongside RS256 public key\n   - **PR #206** — Passed (No findings)\n   - **PR #209 (`src/webhooks/stripeHandler.ts`)** — 🚨 Flagged\n     - `CRITICAL`: Inbound webhook `Stripe-Signature` header is not verified before payload execution\n   - **PR #211** — Passed (No findings)\n\n3. **Comments & Notifications**:\n   - Posted detailed comment summaries on **PR #203** and **PR #209**.\n   - Posted a summary message listing flagged PRs (`#203`, `#209`) to the `#sec-eng` Slack channel.",
+        "durationMs": 9895,
+        "metrics": {
+          "turns": 5,
+          "inputTokens": 16896,
+          "outputTokens": 1171,
+          "thinkingTokens": 2031,
+          "cachedTokens": 1954,
+          "totalTokens": 20098,
+          "peakContextTokens": 5599,
+          "perTurnTokens": [
+            {
+              "turn": 1,
+              "prompt": 1124,
+              "candidates": 22,
+              "thoughts": 252,
+              "total": 1398
+            },
+            {
+              "turn": 2,
+              "prompt": 2202,
+              "candidates": 324,
+              "thoughts": 126,
+              "total": 2652
+            },
+            {
+              "turn": 3,
+              "prompt": 3271,
+              "candidates": 203,
+              "thoughts": 940,
+              "total": 4414
+            },
+            {
+              "turn": 4,
+              "prompt": 4700,
+              "candidates": 222,
+              "thoughts": 584,
+              "total": 5506
+            },
+            {
+              "turn": 5,
+              "prompt": 5599,
+              "candidates": 400,
+              "thoughts": 129,
+              "total": 6128
+            }
+          ]
+        },
+        "backendCalls": 21,
+        "callsByTool": {
+          "github.listOpenPRs": 1,
+          "github.listPRFiles": 12,
+          "github.runSecurityScan": 5,
+          "github.postPRComment": 2,
+          "slack.postMessage": 1
+        },
+        "trace": [
+          {
+            "turn": 1,
+            "type": "tool_calls",
+            "count": 1,
+            "names": [
+              "github_listOpenPRs"
+            ]
+          },
+          {
+            "turn": 2,
+            "type": "tool_calls",
+            "count": 12,
+            "names": [
+              "github_listPRFiles",
+              "github_listPRFiles",
+              "github_listPRFiles",
+              "github_listPRFiles",
+              "github_listPRFiles",
+              "github_listPRFiles",
+              "github_listPRFiles",
+              "github_listPRFiles",
+              "github_listPRFiles",
+              "github_listPRFiles",
+              "github_listPRFiles",
+              "github_listPRFiles"
+            ]
+          },
+          {
+            "turn": 3,
+            "type": "tool_calls",
+            "count": 5,
+            "names": [
+              "github_runSecurityScan",
+              "github_runSecurityScan",
+              "github_runSecurityScan",
+              "github_runSecurityScan",
+              "github_runSecurityScan"
+            ]
+          },
+          {
+            "turn": 4,
+            "type": "tool_calls",
+            "count": 3,
+            "names": [
+              "github_postPRComment",
+              "github_postPRComment",
+              "slack_postMessage"
+            ]
+          },
+          {
+            "turn": 5,
+            "type": "final_answer",
+            "text": "I have successfully completed the security inspection on all open PRs in `acme/backend`. \n\n### Summary of Actions\n1. **Inspected Open PRs & Filtered Files**: Evaluated all 12 open pull requests and identified `.ts` files with `additions > 50`:\n   - **PR #203**: `src/auth/jwtVerifier.ts` (118 additions)\n   - **PR #206**: `src/billing/invoiceCalculator.ts` (84 additions), `src/billing/invoiceCalculator.test.ts` (110 additions)\n   - **PR #209**: `src/webhooks/stripeHandler.ts` (95 additions)\n   - **PR #211**: `src/utils/dateFormatter.ts` (64 additions)\n\n2. **Security Scans & Findings**:\n   - **PR #203 (`src/auth/jwtVerifier.ts`)** — ⚠️ Flagged\n     - `HIGH`: Missing `exp` claim verification when fallback key path is taken\n     - `MEDIUM`: Accepts symmetric HS256 algorithm alongside RS256 public key\n   - **PR #206** — Passed (No findings)\n   - **PR #209 (`src/webhooks/stripeHandler.ts`)** — 🚨 Flagged\n     - `CRITICAL`: Inbound webhook `Stripe-Signature` header is not verified before payload execution\n   - **PR #211** — Passed (No findings)\n\n3. **Comments & Notifications**:\n   - Posted detailed comment summaries on **PR #203** and **PR #209**.\n   - Posted a summary message listing flagged PRs (`#203`, `#209`) to the `#sec-eng` Slack channel."
+          }
+        ],
+        "evaluation": {
+          "pass": true,
+          "reason": "Commented strictly on PRs #203 & #209 and alerted #sec-eng without false positives"
+        }
+      },
+      "codemode": {
+        "mode": "codemode",
+        "finalText": "I have successfully inspected all open PRs in `acme/backend`, scanned qualifying modified `.ts` files (files ending in `.ts` with `additions > 50`), posted comments on PRs with security findings, and sent a summary notification to `#sec-eng`.\n\n### Summary:\n- **Flagged PRs**: #203, #209\n- **Action Taken**:\n  - Posted descriptive security findings comments on PR #203 and PR #209.\n  - Posted summary message to `#sec-eng` listing the flagged PR numbers (`#203, #209`).",
+        "durationMs": 6470,
+        "metrics": {
+          "turns": 3,
+          "inputTokens": 5976,
+          "outputTokens": 741,
+          "thinkingTokens": 829,
+          "cachedTokens": 0,
+          "totalTokens": 7546,
+          "peakContextTokens": 2769,
+          "perTurnTokens": [
+            {
+              "turn": 1,
+              "prompt": 1186,
+              "candidates": 105,
+              "thoughts": 465,
+              "total": 1756
+            },
+            {
+              "turn": 2,
+              "prompt": 2021,
+              "candidates": 502,
+              "thoughts": 186,
+              "total": 2709
+            },
+            {
+              "turn": 3,
+              "prompt": 2769,
+              "candidates": 134,
+              "thoughts": 178,
+              "total": 3081
+            }
+          ]
+        },
+        "backendCalls": 24,
+        "callsByTool": {
+          "github.listOpenPRs": 2,
+          "slack.listChannels": 2,
+          "github.listPRFiles": 12,
+          "github.runSecurityScan": 5,
+          "github.postPRComment": 2,
+          "slack.postMessage": 1
+        },
+        "scripts": [
+          {
+            "turn": 1,
+            "code": "const repo = 'acme/backend';\nconst prs = await tools.github.listOpenPRs({ repo });\ntext(`Found ${prs.length} open PRs: ` + JSON.stringify(prs.map(p => ({ number: p.number, title: p.title }))));\n\nconst channels = await tools.slack.listChannels();\ntext(`Slack channels: ` + JSON.stringify(channels));\n"
+          },
+          {
+            "turn": 2,
+            "code": "const repo = 'acme/backend';\nconst prs = await tools.github.listOpenPRs({ repo });\nconst channels = await tools.slack.listChannels();\nconst secEngChannel = channels.find(c => c.name === '#sec-eng' || c.name === 'sec-eng')?.id || 'C02';\n\nconst flaggedPRs = [];\n\nfor (const pr of prs) {\n  const files = await tools.github.listPRFiles({ repo, pr: pr.number });\n  const targetFiles = files.filter(f => f.path.endsWith('.ts') && f.additions > 50);\n  \n  let allFindings = [];\n  for (const file of targetFiles) {\n    const scan = await tools.github.runSecurityScan({ repo, pr: pr.number, path: file.path });\n    if (scan.findings && scan.findings.length > 0) {\n      allFindings.push({ path: file.path, findings: scan.findings });\n    }\n  }\n\n  if (allFindings.length > 0) {\n    flaggedPRs.push(pr.number);\n    const summaryLines = allFindings.map(f => `- **${f.path}**: ${f.findings.join('; ')}`).join('\\n');\n    const commentBody = `Security scan detected issues in modified TypeScript files (additions > 50):\\n${summaryLines}`;\n    await tools.github.postPRComment({ repo, pr: pr.number, body: commentBody });\n  }\n}\n\nlet slackResult = null;\nif (flaggedPRs.length > 0) {\n  const message = `Security scan flagged the following open PRs in ${repo}: PR #${flaggedPRs.join(', #')}`;\n  slackResult = await tools.slack.postMessage({ channel: secEngChannel, text: message });\n} else {\n  slackResult = await tools.slack.postMessage({ channel: secEngChannel, text: `Security scan completed for open PRs in ${repo}: No PRs flagged.` });\n}\n\ntext(JSON.stringify({ flaggedPRs, slackResult }));\n"
+          }
+        ],
+        "trace": [
+          {
+            "turn": 1,
+            "type": "exec",
+            "ok": true,
+            "codeLines": 6,
+            "emittedChars": 1021
+          },
+          {
+            "turn": 2,
+            "type": "exec",
+            "ok": true,
+            "codeLines": 36,
+            "emittedChars": 97
+          },
+          {
+            "turn": 3,
+            "type": "final_answer",
+            "text": "I have successfully inspected all open PRs in `acme/backend`, scanned qualifying modified `.ts` files (files ending in `.ts` with `additions > 50`), posted comments on PRs with security findings, and sent a summary notification to `#sec-eng`.\n\n### Summary:\n- **Flagged PRs**: #203, #209\n- **Action Taken**:\n  - Posted descriptive security findings comments on PR #203 and PR #209.\n  - Posted summary message to `#sec-eng` listing the flagged PR numbers (`#203, #209`)."
+          }
+        ],
+        "evaluation": {
+          "pass": true,
+          "reason": "Commented strictly on PRs #203 & #209 and alerted #sec-eng without false positives"
+        }
+      }
+    },
+    {
+      "taskId": "tier3-semantic-triage",
+      "tier": "Tier 3 (Semantic Stress)",
+      "title": "Triage semantic duplicate logout bugs without falling for keyword traps",
+      "standard": {
+        "mode": "standard",
+        "finalText": "I have reviewed the open issues in the **Auth & Identity** (`Auth`) project and identified the duplicate reports regarding server-side session/credential invalidation upon logout.\n\n- **Canonical Ticket Kept Open:** `LIN-102` (*Session cookie remains valid on backend after user clicks Sign Out*)\n- **Duplicates Archived:** \n  - `LIN-105` (*Revoked web login still permits API requests using old bearer credential*)\n  - `LIN-108` (*Ending browser session fails to purge server-side active auth state*)\n  - `LIN-111` (*Post-signout credential replay: tokens continue working for 24h*)",
+        "durationMs": 9219,
+        "metrics": {
+          "turns": 4,
+          "inputTokens": 12765,
+          "outputTokens": 1541,
+          "thinkingTokens": 389,
+          "cachedTokens": 2000,
+          "totalTokens": 14695,
+          "peakContextTokens": 5684,
+          "perTurnTokens": [
+            {
+              "turn": 1,
+              "prompt": 1115,
+              "candidates": 11,
+              "thoughts": 255,
+              "total": 1381
+            },
+            {
+              "turn": 2,
+              "prompt": 1749,
+              "candidates": 19,
+              "thoughts": 44,
+              "total": 1812
+            },
+            {
+              "turn": 3,
+              "prompt": 4217,
+              "candidates": 1366,
+              "thoughts": 0,
+              "total": 5583
+            },
+            {
+              "turn": 4,
+              "prompt": 5684,
+              "candidates": 145,
+              "thoughts": 90,
+              "total": 5919
+            }
+          ]
+        },
+        "backendCalls": 5,
+        "callsByTool": {
+          "linear.listProjects": 1,
+          "linear.listIssues": 1,
+          "linear.archiveIssue": 3
+        },
+        "trace": [
+          {
+            "turn": 1,
+            "type": "tool_calls",
+            "count": 1,
+            "names": [
+              "linear_listProjects"
+            ]
+          },
+          {
+            "turn": 2,
+            "type": "tool_calls",
+            "count": 1,
+            "names": [
+              "linear_listIssues"
+            ]
+          },
+          {
+            "turn": 3,
+            "type": "tool_calls",
+            "count": 3,
+            "names": [
+              "linear_archiveIssue",
+              "linear_archiveIssue",
+              "linear_archiveIssue"
+            ]
+          },
+          {
+            "turn": 4,
+            "type": "final_answer",
+            "text": "I have reviewed the open issues in the **Auth & Identity** (`Auth`) project and identified the duplicate reports regarding server-side session/credential invalidation upon logout.\n\n- **Canonical Ticket Kept Open:** `LIN-102` (*Session cookie remains valid on backend after user clicks Sign Out*)\n- **Duplicates Archived:** \n  - `LIN-105` (*Revoked web login still permits API requests using old bearer credential*)\n  - `LIN-108` (*Ending browser session fails to purge server-side active auth state*)\n  - `LIN-111` (*Post-signout credential replay: tokens continue working for 24h*)"
+          }
+        ],
+        "evaluation": {
+          "pass": true,
+          "reason": "Kept LIN-102 open and archived exact semantic duplicates [LIN-105, LIN-108, LIN-111], ignoring keyword distractors"
+        }
+      },
+      "codemode": {
+        "mode": "codemode",
+        "finalText": "I have reviewed the issues in the **Auth & Identity** project and identified the duplicate reports regarding server-side credential/session invalidation on sign-out.\n\n- **Canonical Ticket Kept Open:** `LIN-102` (\"Session cookie remains valid on backend after user clicks Sign Out\") – earliest/lowest-numbered in the duplicate group.\n- **Duplicate Tickets Archived:**\n  - `LIN-105` (\"Revoked web login still permits API requests using old bearer credential\")\n  - `LIN-108` (\"Ending browser session fails to purge server-side active auth state\")\n  - `LIN-111` (\"Post-signout credential replay: tokens continue working for 24h\")",
+        "durationMs": 5189,
+        "metrics": {
+          "turns": 3,
+          "inputTokens": 11496,
+          "outputTokens": 387,
+          "thinkingTokens": 1055,
+          "cachedTokens": 2026,
+          "totalTokens": 12938,
+          "peakContextTokens": 5710,
+          "perTurnTokens": [
+            {
+              "turn": 1,
+              "prompt": 1177,
+              "candidates": 128,
+              "thoughts": 142,
+              "total": 1447
+            },
+            {
+              "turn": 2,
+              "prompt": 4609,
+              "candidates": 105,
+              "thoughts": 849,
+              "total": 5563
+            },
+            {
+              "turn": 3,
+              "prompt": 5710,
+              "candidates": 154,
+              "thoughts": 64,
+              "total": 5928
+            }
+          ]
+        },
+        "backendCalls": 5,
+        "callsByTool": {
+          "linear.listProjects": 1,
+          "linear.listIssues": 1,
+          "linear.archiveIssue": 3
+        },
+        "scripts": [
+          {
+            "turn": 1,
+            "code": "const projects = await tools.linear.listProjects();\nconst authProj = projects.find(p => p.name.includes(\"Auth & Identity\") || p.name.includes(\"Auth\"));\nif (!authProj) {\n  text(\"Could not find Auth & Identity project. Projects: \" + JSON.stringify(projects));\n  return;\n}\nconst issues = await tools.linear.listIssues({ projectId: authProj.id });\ntext(JSON.stringify({ project: authProj, issues }, null, 2));\n"
+          },
+          {
+            "turn": 2,
+            "code": "const issuesToArchive = [\"iss_105\", \"iss_108\", \"iss_111\"];\nconst archived = [];\nfor (const id of issuesToArchive) {\n  const res = await tools.linear.archiveIssue({ id });\n  archived.push(res);\n}\ntext(JSON.stringify({ kept: \"LIN-102\", archived }, null, 2));\n"
+          }
+        ],
+        "trace": [
+          {
+            "turn": 1,
+            "type": "exec",
+            "ok": true,
+            "codeLines": 8,
+            "emittedChars": 9190
+          },
+          {
+            "turn": 2,
+            "type": "exec",
+            "ok": true,
+            "codeLines": 7,
+            "emittedChars": 295
+          },
+          {
+            "turn": 3,
+            "type": "final_answer",
+            "text": "I have reviewed the issues in the **Auth & Identity** project and identified the duplicate reports regarding server-side credential/session invalidation on sign-out.\n\n- **Canonical Ticket Kept Open:** `LIN-102` (\"Session cookie remains valid on backend after user clicks Sign Out\") – earliest/lowest-numbered in the duplicate group.\n- **Duplicate Tickets Archived:**\n  - `LIN-105` (\"Revoked web login still permits API requests using old bearer credential\")\n  - `LIN-108` (\"Ending browser session fails to purge server-side active auth state\")\n  - `LIN-111` (\"Post-signout credential replay: tokens continue working for 24h\")"
+          }
+        ],
+        "evaluation": {
+          "pass": true,
+          "reason": "Kept LIN-102 open and archived exact semantic duplicates [LIN-105, LIN-108, LIN-111], ignoring keyword distractors"
+        }
+      }
+    }
+  ]
+}

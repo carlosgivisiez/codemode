@@ -1,0 +1,13 @@
+{
+  "name": "code-mode-bench",
+  "version": "1.0.0",
+  "description": "Reproducing Phil Schmid's Code Mode vs Standard Tool Calling findings on Node.js + Gemini",
+  "type": "module",
+  "scripts": {
+    "bench": "node --env-file-if-exists=.env src/benchmark.js",
+    "bench:smoke": "node src/benchmark.js --smoke"
+  },
+  "dependencies": {
+    "@google/genai": "^3.9.0"
+  }
+}

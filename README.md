@@ -2,16 +2,44 @@
 
 Head-to-head A/B reproduction of [Phil Schmid's Code Mode article](https://www.philschmid.de/code-mode#how-code-mode-works) using Node.js (`node:vm`) and `@google/genai`.
 
-## What It Compares
+## Codebase Layout & Reading Guide
 
-Both harnesses run the **exact same Gemini model** against the **exact same deterministic mock workspace** (10 Linear projects, 120 realistic issues, 12 GitHub PRs with file diffs, a security scanner, Slack channels, and distractor MCP tools = 14 tools total):
+The source tree is split into small, single-purpose modules so you can study the exact architectural difference between **Standard Tool Calling** and **Code Mode** in three steps:
 
-1. **Standard Harness (`src/harnesses.js` -> `runStandardHarness`)**: Exposes all 14 tools as JSON Schema `functionDeclarations` and executes parallel function calls per turn.
-2. **Code Mode Harness (`src/harnesses.js` -> `runCodeModeHarness`)**: Exposes **1 tool (`exec`)** with compact TypeScript `.d.ts` input/output signatures inside an isolated `node:vm` context with `tools.*`, `text()`, and `store()`/`load()`.
+```text
+src/
+├── schemas/                    # STEP 1: Compare what the LLM receives upfront
+│   ├── standardSchemas.js      # 14 verbose JSON Schema tool declarations (input-only)
+│   └── codeModeTypes.js        # 1 `exec` tool + compact TypeScript `.d.ts` (input + return types)
+│
+├── harnesses/                  # STEP 2: Compare the two agent control loops side by side
+│   ├── standardHarness.js      # Harness A: Multi-turn parallel JSON function-calling loop
+│   ├── codeModeHarness.js      # Harness B: Single-tool `exec(code)` agentic loop
+│   ├── sandbox.js              # Isolated `node:vm` runtime (`tools.*`, `text()`, `store`/`load`)
+│   └── llmClient.js            # Shared Gemini API caller, token metrics & Free-Tier RPM backoff
+│
+├── backend/                    # STEP 3: The shared world both harnesses operate on
+│   ├── workspace.js            # Fresh in-memory workspace + the 14 underlying service functions
+│   └── seedData.js             # Deterministic fixtures (10 Linear projects, 120 issues, 12 PRs)
+│
+├── benchmark/                  # Evaluation & CLI presentation
+│   ├── tasks.js                # The 4 workload tiers + ground-truth database state evaluators
+│   ├── reporter.js             # Terminal delta scoreboard formatter & JSON report writer
+│   └── smokeClient.js          # Offline mock LLM client for `npm run bench:smoke`
+│
+└── index.js                    # Clean CLI entrypoint running both harnesses per task
+```
+
+### Recommended Reading Order
+1. **`src/schemas/standardSchemas.js` vs. `src/schemas/codeModeTypes.js`** — See how 14 input-only JSON Schemas collapse into one `exec` tool with `.d.ts` return types (`Promise<...>`), giving the model upfront knowledge to chain dependent calls in one turn.
+2. **`src/harnesses/standardHarness.js` vs. `src/harnesses/codeModeHarness.js`** — Both files follow the exact same 4-step loop (`Step 1` -> `Step 4`). Notice Step 4: Standard Mode appends every raw API JSON payload into `contents`, whereas Code Mode (`sandbox.js`) keeps payloads inside VM memory and returns *only* explicit `text()` summaries.
+3. **`src/benchmark/tasks.js` & `src/backend/workspace.js`** — Inspect the 4 tasks, their deliberate edge-case traps, and how both harnesses invoke the exact same underlying backend functions.
+
+---
 
 ## Quick Start
 
-1. Install dependencies and add your Gemini API key:
+1. Install dependencies and configure your Gemini API key:
 
 ```bash
 npm install
@@ -19,7 +47,7 @@ cp .env.example .env
 # Edit .env and set GEMINI_API_KEY=...
 ```
 
-2. Run the full 4-task benchmark suite:
+2. Run the full 4-tier benchmark suite:
 
 ```bash
 npm run bench
@@ -44,12 +72,7 @@ npm run bench -- --task=tier2-linear-fanout --show-code
 npm run bench:smoke
 ```
 
-## The 4 Benchmark Tiers
-
-- **Tier 1 (`tier1-lookup`)**: Single-hop lookup (`LIN-42`) — checks whether Code Mode adds overhead on trivial 1-call queries.
-- **Tier 2a (`tier2-linear-fanout`)**: Phil's Linear example — list 10 projects, fetch 120 issues, filter 40 unassigned issues older than 30 days, archive all 40 (51 underlying API calls).
-- **Tier 2b (`tier2-pr-security`)**: Phil's PR example — inspect 12 open PRs, filter `.ts` files with `additions > 50`, run security scanner, comment only on flagged PRs, and send a summary to `#sec-eng` on Slack.
-- **Tier 3 (`tier3-semantic-triage`)**: Semantic stress test — identify duplicate logout vulnerability reports in `Auth & Identity` where naive keyword filters fail due to trap issues containing `"Sign Out"`, `"token"`, `"cookie"`, and `"session"`.
+---
 
 ## Sample Live Results (`gemini-3.5-flash-lite` with `thinking=HIGH`)
 

@@ -3,10 +3,12 @@
  * 14 individual JSON Schema `functionDeclarations`.
  *
  * Notice two structural limitations of traditional JSON tool schemas:
- * 1. Verbosity: Every single tool requires nested JSON Schema boilerplate.
- * 2. Missing return types: Standard `functionDeclarations` describe INPUT parameters,
+ * 1. Turn-by-turn bottleneck: Standard `functionDeclarations` describe INPUT parameters,
  *    not OUTPUT shapes, forcing the LLM to call Tool A and wait a full turn to inspect
  *    its JSON response before knowing how to call Tool B.
+ * 2. Unfiltered context growth: Every tool response is appended verbatim into conversation
+ *    history, flooding context on multi-step fan-out workflows (and scaling poorly as tool
+ *    catalogs grow to dozens or hundreds of schemas).
  */
 
 import { Type } from "@google/genai";
@@ -106,16 +108,20 @@ export const STANDARD_FUNCTION_DECLARATIONS = [
   // --- Slack ---
   {
     name: "slack_listChannels",
-    description: "List public Slack channels in the workspace.",
+    description:
+      "List public Slack channels in the workspace (returns channel id and bare name without '#', e.g. 'sec-eng').",
     parameters: { type: Type.OBJECT, properties: {} },
   },
   {
     name: "slack_postMessage",
-    description: "Post a message to a Slack channel (e.g. '#sec-eng').",
+    description: "Post a message to a Slack channel (e.g. '#sec-eng', 'sec-eng', or channel ID 'C02').",
     parameters: {
       type: Type.OBJECT,
       properties: {
-        channel: { type: Type.STRING, description: "Channel name such as '#sec-eng' or channel ID" },
+        channel: {
+          type: Type.STRING,
+          description: "Channel name (e.g. '#sec-eng' or 'sec-eng') or channel ID (e.g. 'C02')",
+        },
         text: { type: Type.STRING, description: "Message text to post" },
       },
       required: ["channel", "text"],

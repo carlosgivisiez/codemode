@@ -28,15 +28,17 @@ export function createMockWorkspace({ latencyMs = 10 } = {}) {
     slackMessages: [], // { channel, text }
   };
 
-  // Tracks how many underlying service calls were executed during the run
+  // Tracks how many underlying service calls (and exact args) were executed during the run
   const stats = {
     totalToolCalls: 0,
     callsByTool: {},
+    callLog: [],
   };
 
-  async function recordCall(toolName) {
+  async function recordCall(toolName, args = {}) {
     stats.totalToolCalls += 1;
     stats.callsByTool[toolName] = (stats.callsByTool[toolName] ?? 0) + 1;
+    stats.callLog.push({ tool: toolName, args: structuredClone(args) });
     await sleep(latencyMs);
   }
 
@@ -49,7 +51,7 @@ export function createMockWorkspace({ latencyMs = 10 } = {}) {
       },
 
       async listIssues({ projectId } = {}) {
-        await recordCall("linear.listIssues");
+        await recordCall("linear.listIssues", { projectId });
         if (!projectId) throw new Error("projectId is required");
         return state.issues
           .filter((issue) => issue.projectId === projectId && !issue.archived)
@@ -57,7 +59,7 @@ export function createMockWorkspace({ latencyMs = 10 } = {}) {
       },
 
       async getIssue({ identifier } = {}) {
-        await recordCall("linear.getIssue");
+        await recordCall("linear.getIssue", { identifier });
         const target = String(identifier || "").toUpperCase();
         const found = state.issues.find((issue) => issue.identifier.toUpperCase() === target);
         if (!found) throw new Error(`Issue not found: ${identifier}`);
@@ -65,7 +67,7 @@ export function createMockWorkspace({ latencyMs = 10 } = {}) {
       },
 
       async archiveIssue({ id } = {}) {
-        await recordCall("linear.archiveIssue");
+        await recordCall("linear.archiveIssue", { id });
         const issue = state.issues.find((i) => i.id === id || i.identifier === id);
         if (!issue) throw new Error(`Issue not found for id: ${id}`);
         issue.archived = true;
@@ -75,7 +77,7 @@ export function createMockWorkspace({ latencyMs = 10 } = {}) {
 
     github: {
       async listOpenPRs({ repo } = {}) {
-        await recordCall("github.listOpenPRs");
+        await recordCall("github.listOpenPRs", { repo });
         if (repo !== "acme/backend") throw new Error(`Unknown repo: ${repo}`);
         return state.prs.map(({ files, ...meta }) => ({
           ...meta,
@@ -85,7 +87,7 @@ export function createMockWorkspace({ latencyMs = 10 } = {}) {
       },
 
       async listPRFiles({ repo, pr } = {}) {
-        await recordCall("github.listPRFiles");
+        await recordCall("github.listPRFiles", { repo, pr });
         if (repo !== "acme/backend") throw new Error(`Unknown repo: ${repo}`);
         const found = state.prs.find((p) => p.number === Number(pr));
         if (!found) throw new Error(`PR #${pr} not found`);
@@ -93,7 +95,7 @@ export function createMockWorkspace({ latencyMs = 10 } = {}) {
       },
 
       async runSecurityScan({ repo, pr, path } = {}) {
-        await recordCall("github.runSecurityScan");
+        await recordCall("github.runSecurityScan", { repo, pr, path });
         if (repo !== "acme/backend") throw new Error(`Unknown repo: ${repo}`);
         const found = state.prs.find((p) => p.number === Number(pr));
         if (!found) throw new Error(`PR #${pr} not found`);
@@ -111,7 +113,10 @@ export function createMockWorkspace({ latencyMs = 10 } = {}) {
       },
 
       async postPRComment({ repo, pr, body } = {}) {
-        await recordCall("github.postPRComment");
+        await recordCall("github.postPRComment", { repo, pr, body });
+        if (repo !== "acme/backend") throw new Error(`Unknown repo: ${repo}`);
+        const found = state.prs.find((p) => p.number === Number(pr));
+        if (!found) throw new Error(`PR #${pr} not found`);
         state.prComments.push({ repo, pr: Number(pr), body: String(body || "") });
         return { posted: true, commentId: `cmt_${state.prComments.length}` };
       },
@@ -124,38 +129,42 @@ export function createMockWorkspace({ latencyMs = 10 } = {}) {
       },
 
       async postMessage({ channel, text } = {}) {
-        await recordCall("slack.postMessage");
-        const byId = Object.fromEntries(SLACK_CHANNELS.map((c) => [c.id, c.name]));
+        await recordCall("slack.postMessage", { channel, text });
         const raw = String(channel || "").trim();
+        if (!raw) throw new Error("channel is required");
+        const byId = Object.fromEntries(
+          SLACK_CHANNELS.map((c) => [c.id, `#${c.name.replace(/^#/, "")}`])
+        );
         const normalized = byId[raw] ?? (raw.startsWith("#") ? raw : `#${raw}`);
         state.slackMessages.push({ channel: normalized, text: String(text || "") });
-        return { ok: true, channel: normalized, ts: `${Date.now()}.0001` };
+        const seq = String(state.slackMessages.length).padStart(4, "0");
+        return { ok: true, channel: normalized, ts: `1765411200.${seq}` };
       },
     },
 
     // Extra MCP-style tools to simulate realistic catalog breadth (14 tools total)
     directory: {
       async getUserProfile({ email } = {}) {
-        await recordCall("directory.getUserProfile");
+        await recordCall("directory.getUserProfile", { email });
         const user = ASSIGNEES.find((u) => u.email === email);
         return user ? { ...user, timezone: "America/Sao_Paulo", active: true } : null;
       },
     },
     docs: {
       async searchDocs({ query } = {}) {
-        await recordCall("docs.searchDocs");
+        await recordCall("docs.searchDocs", { query });
         return [{ title: `Runbook: ${query}`, url: "https://docs.acme.dev/runbooks/1" }];
       },
     },
     ops: {
       async getDeployStatus({ env } = {}) {
-        await recordCall("ops.getDeployStatus");
+        await recordCall("ops.getDeployStatus", { env });
         return { env, version: "2026.12.10-rc2", healthy: true };
       },
     },
     calendar: {
       async createReminder({ title, when } = {}) {
-        await recordCall("calendar.createReminder");
+        await recordCall("calendar.createReminder", { title, when });
         return { created: true, title, when };
       },
     },

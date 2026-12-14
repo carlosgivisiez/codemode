@@ -31,7 +31,8 @@ export async function runStandardHarness({
   maxTurns = 15,
   verbose = false,
 }) {
-  let activeMs = 0;
+  let llmMs = 0;
+  let toolMs = 0;
   const metrics = createMetricsTracker();
   const trace = [];
   const contents = [{ role: "user", parts: [{ text: taskPrompt }] }];
@@ -53,7 +54,7 @@ export async function runStandardHarness({
       },
       verbose
     );
-    activeMs += llmElapsedMs;
+    llmMs += llmElapsedMs;
     recordUsage(metrics, response.usageMetadata);
 
     // Preserve model turn verbatim (keeps `thoughtSignature` intact across turns)
@@ -97,7 +98,7 @@ export async function runStandardHarness({
         };
       })
     );
-    activeMs += performance.now() - toolStartedAt;
+    toolMs += performance.now() - toolStartedAt;
 
     // Step 4: Append all raw JSON outputs directly into the prompt history
     contents.push({ role: "user", parts: responseParts });
@@ -106,7 +107,9 @@ export async function runStandardHarness({
   return {
     mode: "standard",
     finalText,
-    durationMs: Math.round(activeMs),
+    durationMs: Math.round(llmMs + toolMs),
+    llmDurationMs: Math.round(llmMs),
+    toolDurationMs: Math.round(toolMs),
     metrics,
     backendCalls: workspace.stats.totalToolCalls,
     callsByTool: workspace.stats.callsByTool,

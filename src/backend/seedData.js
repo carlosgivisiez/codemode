@@ -28,11 +28,16 @@ export const ASSIGNEES = [
 ];
 
 export const SLACK_CHANNELS = [
-  { id: "C01", name: "#general" },
-  { id: "C02", name: "#sec-eng" },
-  { id: "C03", name: "#billing-alerts" },
-  { id: "C04", name: "#releases" },
+  { id: "C01", name: "general" },
+  { id: "C02", name: "sec-eng" },
+  { id: "C03", name: "billing-alerts" },
+  { id: "C04", name: "releases" },
 ];
+
+const REFERENCE_EPOCH_MS = Date.UTC(2026, 11, 10, 14, 22, 0); // 2026-12-10T14:22:00Z
+function createdAtFromAgeDays(ageDays) {
+  return new Date(REFERENCE_EPOCH_MS - ageDays * 86_400_000).toISOString().replace(".000Z", "Z");
+}
 
 export const SECURITY_FINDINGS_BY_PATH = {
   "src/auth/jwtVerifier.ts": [
@@ -207,7 +212,7 @@ export function buildIssuesSeed() {
     issues.push({
       ...item,
       archived: false,
-      createdAt: `2026-10-${String((item.ageDays % 28) + 1).padStart(2, "0")}T10:15:00Z`,
+      createdAt: createdAtFromAgeDays(item.ageDays),
       cycle: "2026-Q4-Sprint-3",
       subscriberEmails: ["sec-alerts@acme.dev", "pm-auth@acme.dev", "qa-team@acme.dev"],
     });
@@ -261,7 +266,7 @@ export function buildIssuesSeed() {
         assignee,
         labels: [proj.key.toLowerCase(), isOld ? "backlog" : "active", "engineering"],
         archived: false,
-        createdAt: "2026-09-18T09:00:00Z",
+        createdAt: createdAtFromAgeDays(ageDays),
         cycle: "2026-Q4-Sprint-2",
         subscriberEmails: [`team-${proj.key.toLowerCase()}@acme.dev`, "eng-leads@acme.dev"],
       });

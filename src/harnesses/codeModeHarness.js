@@ -2,7 +2,7 @@
  * HARNESS B: Code Mode Single-Tool Agentic Loop (Treatment)
  *
  * Architecture:
- * 1. Sends ONLY ONE tool (`exec`) with compact `.d.ts` input/output declarations.
+ * 1. Sends ONLY ONE tool (`exec`) with TypeScript `.d.ts` input/output declarations.
  * 2. Model writes a short async JavaScript program chaining dependent calls,
  *    `Promise.all` fan-outs, and `.filter()` logic in one shot.
  * 3. Harness executes that script inside `sandbox.js` (`node:vm`).
@@ -16,7 +16,7 @@ import { executeInSandbox } from "./sandbox.js";
 
 const SYSTEM_INSTRUCTION = [
   "You are an engineering automation agent operating in Code Mode.",
-  "You have a single `exec` tool that runs async JavaScript against typed `tools.*` APIs in an isolated sandbox.",
+  "You have a single `exec` tool that runs async JavaScript against typed `tools.*` APIs in a sandbox.",
   "Chain dependent API calls, loops, `Promise.all`, and deterministic filtering directly inside `exec`, and emit only concise results via `text()`.",
   "If a task requires human-like semantic comprehension over text (rather than deterministic rules), inspect the text via `text()` first before mutating state.",
 ].join(" ");
@@ -28,9 +28,11 @@ export async function runCodeModeHarness({
   taskPrompt,
   workspace,
   maxTurns = 10,
+  sandboxTimeoutMs = 15000,
   verbose = false,
 }) {
-  let activeMs = 0;
+  let llmMs = 0;
+  let toolMs = 0;
   const metrics = createMetricsTracker();
   const kvStore = new Map(); // Cross-turn out-of-context memory (`store` / `load`)
   const scripts = [];
@@ -54,7 +56,7 @@ export async function runCodeModeHarness({
       },
       verbose
     );
-    activeMs += llmElapsedMs;
+    llmMs += llmElapsedMs;
     recordUsage(metrics, response.usageMetadata);
 
     const modelContent = response.candidates?.[0]?.content;
@@ -68,11 +70,11 @@ export async function runCodeModeHarness({
       break;
     }
 
-    // Step 3: Run the generated script(s) inside the isolated VM sandbox
+    // Step 3: Run the generated script(s) inside the VM sandbox
     const responseParts = [];
     for (const fc of calls) {
       const code = fc.args?.code ?? "";
-      const lineCount = code.trim().split("\n").length;
+      const lineCount = code.trim() ? code.trim().split("\n").length : 0;
       scripts.push({ turn, code });
 
       if (verbose) {
@@ -84,8 +86,9 @@ export async function runCodeModeHarness({
         code,
         tools: workspace.tools,
         kvStore,
+        timeoutMs: sandboxTimeoutMs,
       });
-      activeMs += performance.now() - sandboxStartedAt;
+      toolMs += performance.now() - sandboxStartedAt;
 
       trace.push({
         turn,
@@ -113,7 +116,9 @@ export async function runCodeModeHarness({
   return {
     mode: "codemode",
     finalText,
-    durationMs: Math.round(activeMs),
+    durationMs: Math.round(llmMs + toolMs),
+    llmDurationMs: Math.round(llmMs),
+    toolDurationMs: Math.round(toolMs),
     metrics,
     backendCalls: workspace.stats.totalToolCalls,
     callsByTool: workspace.stats.callsByTool,

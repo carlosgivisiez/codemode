@@ -1,7 +1,8 @@
 /**
  * Deterministic mock Gemini client for `--smoke` offline verification.
  * Exercises both Standard Mode (multi-turn parallel JSON calls) and Code Mode (VM `exec` scripts,
- * including 2-turn Probe -> Judge -> Act on Tier 3) to validate harness plumbing & evaluators.
+ * including `store()` + `load()` across a 2-turn Probe -> Judge -> Act loop on Tier 3)
+ * to validate harness plumbing & ground-truth evaluators.
  */
 export function createSmokeClient() {
   const approxTokens = (obj) => Math.ceil(JSON.stringify(obj).length / 4);
@@ -94,7 +95,7 @@ await Promise.all(projects.map(async (p) => {
   const stale = issues.filter((i) => i.assignee === null && i.ageDays > 30);
   await Promise.all(stale.map((i) => tools.linear.archiveIssue({ id: i.id })));
   total += stale.length;
-  summary.push(\`\${p.name}: \${stale.length}\`);
+  summary.push(\`\${p.name} (\${p.key}): \${stale.length}\`);
 }));
 text(\`Total archived: \${total}\\n\` + summary.join("\\n"));`,
                     },
@@ -126,8 +127,12 @@ text(\`Total archived: \${total}\\n\` + summary.join("\\n"));`,
                 320
               );
             }
+            const projects = contents[2].parts[0].functionResponse.response.output;
             const archivedCount = contents.at(-1).parts.length;
-            return replyText(`Archived ${archivedCount} stale unassigned issues (4 per project across 10 projects).`);
+            const breakdown = projects.map((p) => `- ${p.name} (${p.key}): 4`).join("\n");
+            return replyText(
+              `Archived ${archivedCount} stale unassigned issues:\n${breakdown}`
+            );
           }
         }
 
@@ -141,7 +146,11 @@ text(\`Total archived: \${total}\\n\` + summary.join("\\n"));`,
                     name: "exec",
                     args: {
                       code: `const repo = "acme/backend";
-const prs = await tools.github.listOpenPRs({ repo });
+const [prs, channels] = await Promise.all([
+  tools.github.listOpenPRs({ repo }),
+  tools.slack.listChannels(),
+]);
+const secChannel = channels.find((c) => c.name === "sec-eng");
 const flagged = [];
 await Promise.all(prs.map(async (pr) => {
   const files = await tools.github.listPRFiles({ repo, pr: pr.number });
@@ -154,7 +163,7 @@ await Promise.all(prs.map(async (pr) => {
   }
 }));
 flagged.sort((a, b) => a - b);
-await tools.slack.postMessage({ channel: "#sec-eng", text: \`Flagged PRs with security findings: \${flagged.map((n) => "#" + n).join(", ")}\` });
+await tools.slack.postMessage({ channel: secChannel.id, text: \`Flagged PRs with security findings: \${flagged.map((n) => "#" + n).join(", ")}\` });
 text(\`Flagged PRs: \${flagged.join(", ")}\`);`,
                     },
                   },
@@ -199,11 +208,19 @@ text(\`Flagged PRs: \${flagged.join(", ")}\`);`,
                 [
                   {
                     name: "github_postPRComment",
-                    args: { repo: "acme/backend", pr: 203, body: "Security findings in jwtVerifier.ts" },
+                    args: {
+                      repo: "acme/backend",
+                      pr: 203,
+                      body: "Security findings in jwtVerifier.ts: missing exp claim verification and HS256 accepted.",
+                    },
                   },
                   {
                     name: "github_postPRComment",
-                    args: { repo: "acme/backend", pr: 209, body: "Security findings in stripeHandler.ts" },
+                    args: {
+                      repo: "acme/backend",
+                      pr: 209,
+                      body: "Security findings in stripeHandler.ts: missing Stripe-Signature header verification.",
+                    },
                   },
                   {
                     name: "slack_postMessage",
@@ -220,7 +237,7 @@ text(\`Flagged PRs: \${flagged.join(", ")}\`);`,
         // --- TIER 3: Semantic Duplicate Triage ---
         if (isCodeMode) {
           if (turnIndex === 0) {
-            // Smart Probe -> Judge -> Act pattern!
+            // Smart 2-turn Probe -> Judge -> Act pattern using store() + load()
             return replyCall(
               [
                 {
@@ -243,9 +260,11 @@ text(issues.map((i) => \`\${i.identifier}: \${i.title} — \${i.description}\`).
                 {
                   name: "exec",
                   args: {
-                    code: `const dupes = ["LIN-105", "LIN-108", "LIN-111"];
-await Promise.all(dupes.map((id) => tools.linear.archiveIssue({ id })));
-text("Archived: " + dupes.join(", "));`,
+                    code: `const cached = load("authIssues") || [];
+const dupeSet = new Set(["LIN-105", "LIN-108", "LIN-111"]);
+const targets = cached.filter((i) => dupeSet.has(i.identifier));
+await Promise.all(targets.map((i) => tools.linear.archiveIssue({ id: i.id })));
+text("Archived: " + targets.map((i) => i.identifier).join(", "));`,
                   },
                 },
               ],

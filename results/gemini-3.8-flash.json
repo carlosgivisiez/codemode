@@ -1,0 +1,828 @@
+{
+  "timestamp": "2026-12-17T14:45:35.775Z",
+  "mode": "live",
+  "model": "gemini-3.8-flash",
+  "thinkingLevel": null,
+  "latencyMs": 10,
+  "runs": 1,
+  "order": "alternate",
+  "results": [
+    {
+      "taskId": "tier1-lookup",
+      "tier": "Tier 1 (1-Hop Lookup)",
+      "title": "Single issue lookup (LIN-42)",
+      "standard": {
+        "mode": "standard",
+        "finalText": "Linear issue **LIN-42** details:\n\n- **Assignee:** Elena Rostova (`elena@acme.dev`)\n- **Priority:** Urgent",
+        "durationMs": 5120,
+        "llmDurationMs": 5109,
+        "toolDurationMs": 11,
+        "metrics": {
+          "turns": 2,
+          "inputTokens": 2536,
+          "cachedTokens": 0,
+          "uncachedInputTokens": 2536,
+          "effectiveInputTokens": 2536,
+          "outputTokens": 54,
+          "thinkingTokens": 111,
+          "totalTokens": 2701,
+          "peakContextTokens": 1420,
+          "perTurnTokens": [
+            {
+              "turn": 1,
+              "prompt": 1116,
+              "cached": 0,
+              "uncached": 1116,
+              "effectiveInput": 1116,
+              "candidates": 20,
+              "thoughts": 69,
+              "total": 1205
+            },
+            {
+              "turn": 2,
+              "prompt": 1420,
+              "cached": 0,
+              "uncached": 1420,
+              "effectiveInput": 1420,
+              "candidates": 34,
+              "thoughts": 42,
+              "total": 1496
+            }
+          ]
+        },
+        "backendCalls": 1,
+        "callsByTool": {
+          "linear.getIssue": 1
+        },
+        "trace": [
+          {
+            "turn": 1,
+            "type": "tool_calls",
+            "count": 1,
+            "names": [
+              "linear_getIssue"
+            ]
+          },
+          {
+            "turn": 2,
+            "type": "final_answer",
+            "text": "Linear issue **LIN-42** details:\n\n- **Assignee:** Elena Rostova (`elena@acme.dev`)\n- **Priority:** Urgent"
+          }
+        ],
+        "executedFirst": true,
+        "evaluation": {
+          "pass": true,
+          "reason": "Correctly identified Elena Rostova (elena@acme.dev), urgent priority",
+          "passCount": 1,
+          "totalRuns": 1
+        }
+      },
+      "codemode": {
+        "mode": "codemode",
+        "finalText": "Linear issue **LIN-42** details:\n\n- **Assignee:** Elena Rostova (`elena@acme.dev`)\n- **Priority:** urgent",
+        "durationMs": 5958,
+        "llmDurationMs": 5945,
+        "toolDurationMs": 13,
+        "metrics": {
+          "turns": 2,
+          "inputTokens": 2641,
+          "cachedTokens": 0,
+          "uncachedInputTokens": 2641,
+          "effectiveInputTokens": 2641,
+          "outputTokens": 106,
+          "thinkingTokens": 172,
+          "totalTokens": 2919,
+          "peakContextTokens": 1461,
+          "perTurnTokens": [
+            {
+              "turn": 1,
+              "prompt": 1180,
+              "cached": 0,
+              "uncached": 1180,
+              "effectiveInput": 1180,
+              "candidates": 72,
+              "thoughts": 132,
+              "total": 1384
+            },
+            {
+              "turn": 2,
+              "prompt": 1461,
+              "cached": 0,
+              "uncached": 1461,
+              "effectiveInput": 1461,
+              "candidates": 34,
+              "thoughts": 40,
+              "total": 1535
+            }
+          ]
+        },
+        "backendCalls": 1,
+        "callsByTool": {
+          "linear.getIssue": 1
+        },
+        "scripts": [
+          {
+            "turn": 1,
+            "code": "const issue = await tools.linear.getIssue({ identifier: 'LIN-42' });\ntext(JSON.stringify({\n  identifier: issue.identifier,\n  priority: issue.priority,\n  assignee: issue.assignee\n}, null, 2));"
+          }
+        ],
+        "trace": [
+          {
+            "turn": 1,
+            "type": "exec",
+            "ok": true,
+            "codeLines": 6,
+            "emittedChars": 151
+          },
+          {
+            "turn": 2,
+            "type": "final_answer",
+            "text": "Linear issue **LIN-42** details:\n\n- **Assignee:** Elena Rostova (`elena@acme.dev`)\n- **Priority:** urgent"
+          }
+        ],
+        "executedFirst": false,
+        "evaluation": {
+          "pass": true,
+          "reason": "Correctly identified Elena Rostova (elena@acme.dev), urgent priority",
+          "passCount": 1,
+          "totalRuns": 1
+        }
+      }
+    },
+    {
+      "taskId": "tier2-linear-fanout",
+      "tier": "Tier 2a (Mass Fan-Out)",
+      "title": "Archive stale unassigned issues across 10 projects (40 targets)",
+      "standard": {
+        "mode": "standard",
+        "finalText": "All matching open Linear issues with no assignee and an age greater than 30 days have been archived.\n\n### Summary\n- **Total issues archived:** 40\n\n---\n\n### Per-Project Breakdown\n\n| Project Name | Key | Archived Count | Archived Issue Identifiers |\n| :--- | :--- | :---: | :--- |\n| **Auth & Identity** | `AUTH` | 4 | LIN-103, LIN-104, LIN-106, LIN-112 |\n| **Billing Engine** | `BILL` | 4 | LIN-202, LIN-204, LIN-208, LIN-210 |\n| **Core API Gateway** | `CORE` | 4 | LIN-214, LIN-216, LIN-220, LIN-222 |\n| **Analytics Pipeline** | `DATA` | 4 | LIN-226, LIN-228, LIN-232, LIN-234 |\n| **Web Dashboard** | `WEB` | 4 | LIN-238, LIN-240, LIN-244, LIN-246 |\n| **Mobile App** | `MOB` | 4 | LIN-250, LIN-252, LIN-256, LIN-258 |\n| **Notification Service** | `NOTIF` | 4 | LIN-262, LIN-264, LIN-268, LIN-270 |\n| **Search & Indexing** | `SRCH` | 4 | LIN-274, LIN-276, LIN-280, LIN-282 |\n| **Cloud Infrastructure** | `INFRA` | 4 | LIN-286, LIN-288, LIN-292, LIN-294 |\n| **Agent Runtime** | `AI` | 4 | LIN-298, LIN-300, LIN-304, LIN-306 |",
+        "durationMs": 42497,
+        "llmDurationMs": 42463,
+        "toolDurationMs": 34,
+        "metrics": {
+          "turns": 4,
+          "inputTokens": 59122,
+          "cachedTokens": 24987,
+          "uncachedInputTokens": 34135,
+          "effectiveInputTokens": 40382,
+          "outputTokens": 1501,
+          "thinkingTokens": 4342,
+          "totalTokens": 64965,
+          "peakContextTokens": 31148,
+          "perTurnTokens": [
+            {
+              "turn": 1,
+              "prompt": 1145,
+              "cached": 0,
+              "uncached": 1145,
+              "effectiveInput": 1145,
+              "candidates": 11,
+              "thoughts": 96,
+              "total": 1252
+            },
+            {
+              "turn": 2,
+              "prompt": 1620,
+              "cached": 0,
+              "uncached": 1620,
+              "effectiveInput": 1620,
+              "candidates": 191,
+              "thoughts": 39,
+              "total": 1850
+            },
+            {
+              "turn": 3,
+              "prompt": 25209,
+              "cached": 0,
+              "uncached": 25209,
+              "effectiveInput": 25209,
+              "candidates": 840,
+              "thoughts": 3777,
+              "total": 29826
+            },
+            {
+              "turn": 4,
+              "prompt": 31148,
+              "cached": 24987,
+              "uncached": 6161,
+              "effectiveInput": 12408,
+              "candidates": 459,
+              "thoughts": 430,
+              "total": 32037
+            }
+          ]
+        },
+        "backendCalls": 51,
+        "callsByTool": {
+          "linear.listProjects": 1,
+          "linear.listIssues": 10,
+          "linear.archiveIssue": 40
+        },
+        "trace": [
+          {
+            "turn": 1,
+            "type": "tool_calls",
+            "count": 1,
+            "names": [
+              "linear_listProjects"
+            ]
+          },
+          {
+            "turn": 2,
+            "type": "tool_calls",
+            "count": 10,
+            "names": [
+              "linear_listIssues",
+              "linear_listIssues",
+              "linear_listIssues",
+              "linear_listIssues",
+              "linear_listIssues",
+              "linear_listIssues",
+              "linear_listIssues",
+              "linear_listIssues",
+              "linear_listIssues",
+              "linear_listIssues"
+            ]
+          },
+          {
+            "turn": 3,
+            "type": "tool_calls",
+            "count": 40,
+            "names": [
+              "linear_archiveIssue",
+              "linear_archiveIssue",
+              "linear_archiveIssue",
+              "linear_archiveIssue",
+              "linear_archiveIssue",
+              "linear_archiveIssue",
+              "linear_archiveIssue",
+              "linear_archiveIssue",
+              "linear_archiveIssue",
+              "linear_archiveIssue",
+              "linear_archiveIssue",
+              "linear_archiveIssue",
+              "linear_archiveIssue",
+              "linear_archiveIssue",
+              "linear_archiveIssue",
+              "linear_archiveIssue",
+              "linear_archiveIssue",
+              "linear_archiveIssue",
+              "linear_archiveIssue",
+              "linear_archiveIssue",
+              "linear_archiveIssue",
+              "linear_archiveIssue",
+              "linear_archiveIssue",
+              "linear_archiveIssue",
+              "linear_archiveIssue",
+              "linear_archiveIssue",
+              "linear_archiveIssue",
+              "linear_archiveIssue",
+              "linear_archiveIssue",
+              "linear_archiveIssue",
+              "linear_archiveIssue",
+              "linear_archiveIssue",
+              "linear_archiveIssue",
+              "linear_archiveIssue",
+              "linear_archiveIssue",
+              "linear_archiveIssue",
+              "linear_archiveIssue",
+              "linear_archiveIssue",
+              "linear_archiveIssue",
+              "linear_archiveIssue"
+            ]
+          },
+          {
+            "turn": 4,
+            "type": "final_answer",
+            "text": "All matching open Linear issues with no assignee and an age greater than 30 days have been archived.\n\n### Summary\n- **Total issues archived:** 40\n\n---\n\n### Per-Project Breakdown\n\n| Project Name | Key | Archived Count | Archived Issue Identifiers |\n| :--- | :--- | :---: | :--- |\n| **Auth & Identity** | `AUTH` | 4 | LIN-103, LIN-104, LIN-106, LIN-112 |\n| **Billing Engine** | `BILL` | 4 | LIN-202, LIN-204, LIN-208, LIN-210 |\n| **Core API Gateway** | `CORE` | 4 | LIN-214, LIN-216, LIN-220, LIN-222 |\n| **Analytics Pipeline** | `DATA` | 4 | LIN-226, LIN-228, LIN-232, LIN-234 |\n| **Web Dashboard** | `WEB` | 4 | LIN-238, LIN-240, LIN-244, LIN-246 |\n| **Mobile App** | `MOB` | 4 | LIN-250, LIN-252, LIN-256, LIN-258 |\n| **Notification Service** | `NOTIF` | 4 | LIN-262, LIN-264, LIN-268, LIN-270 |\n| **Search & Indexing** | `SRCH` | 4 | LIN-274, LIN-276, LIN-280, LIN-282 |\n| **Cloud Infrastructure** | `INFRA` | 4 | LIN-286, LIN-288, LIN-292, LIN-294 |\n| **Agent Runtime** | `AI` | 4 | LIN-298, LIN-300, LIN-304, LIN-306 |"
+          }
+        ],
+        "executedFirst": false,
+        "evaluation": {
+          "pass": true,
+          "reason": "Archived exact 40/40 target issues with full 10-project breakdown",
+          "passCount": 1,
+          "totalRuns": 1
+        }
+      },
+      "codemode": {
+        "mode": "codemode",
+        "finalText": "All matching issues (unassigned, open, and older than 30 days) have been archived.\n\n### Summary\n- **Total Issues Archived:** 40\n\n---\n\n### Per-Project Breakdown\n\n| Project Name | Key | Issues Archived | Archived Issue Identifiers |\n| :--- | :--- | :---: | :--- |\n| **Auth & Identity** | `AUTH` | 4 | `LIN-103`, `LIN-104`, `LIN-106`, `LIN-112` |\n| **Billing Engine** | `BILL` | 4 | `LIN-202`, `LIN-204`, `LIN-208`, `LIN-210` |\n| **Core API Gateway** | `CORE` | 4 | `LIN-214`, `LIN-216`, `LIN-220`, `LIN-222` |\n| **Analytics Pipeline** | `DATA` | 4 | `LIN-226`, `LIN-228`, `LIN-232`, `LIN-234` |\n| **Web Dashboard** | `WEB` | 4 | `LIN-238`, `LIN-240`, `LIN-244`, `LIN-246` |\n| **Mobile App** | `MOB` | 4 | `LIN-250`, `LIN-252`, `LIN-256`, `LIN-258` |\n| **Notification Service** | `NOTIF` | 4 | `LIN-262`, `LIN-264`, `LIN-268`, `LIN-270` |\n| **Search & Indexing** | `SRCH` | 4 | `LIN-274`, `LIN-276`, `LIN-280`, `LIN-282` |\n| **Cloud Infrastructure** | `INFRA` | 4 | `LIN-286`, `LIN-288`, `LIN-292`, `LIN-294` |\n| **Agent Runtime** | `AI` | 4 | `LIN-298`, `LIN-300`, `LIN-304`, `LIN-306` |",
+        "durationMs": 11022,
+        "llmDurationMs": 10988,
+        "toolDurationMs": 34,
+        "metrics": {
+          "turns": 2,
+          "inputTokens": 5824,
+          "cachedTokens": 0,
+          "uncachedInputTokens": 5824,
+          "effectiveInputTokens": 5824,
+          "outputTokens": 824,
+          "thinkingTokens": 361,
+          "totalTokens": 7009,
+          "peakContextTokens": 4615,
+          "perTurnTokens": [
+            {
+              "turn": 1,
+              "prompt": 1209,
+              "cached": 0,
+              "uncached": 1209,
+              "effectiveInput": 1209,
+              "candidates": 315,
+              "thoughts": 330,
+              "total": 1854
+            },
+            {
+              "turn": 2,
+              "prompt": 4615,
+              "cached": 0,
+              "uncached": 4615,
+              "effectiveInput": 4615,
+              "candidates": 509,
+              "thoughts": 31,
+              "total": 5155
+            }
+          ]
+        },
+        "backendCalls": 51,
+        "callsByTool": {
+          "linear.listProjects": 1,
+          "linear.listIssues": 10,
+          "linear.archiveIssue": 40
+        },
+        "scripts": [
+          {
+            "turn": 1,
+            "code": "const projects = await tools.linear.listProjects();\n\nconst issuesPerProject = await Promise.all(\n  projects.map(async (project) => {\n    const issues = await tools.linear.listIssues({ projectId: project.id });\n    const matching = issues.filter(\n      (issue) => !issue.archived && issue.assignee === null && issue.ageDays > 30\n    );\n    return { project, matching };\n  })\n);\n\nconst archiveResults = await Promise.all(\n  issuesPerProject.flatMap(({ matching }) =>\n    matching.map(async (issue) => {\n      const res = await tools.linear.archiveIssue({ id: issue.id });\n      return { ...res, projectId: issue.projectId };\n    })\n  )\n);\n\nconst breakdown = issuesPerProject.map(({ project, matching }) => ({\n  projectName: project.name,\n  projectKey: project.key,\n  count: matching.length,\n  issues: matching.map((i) => ({ id: i.id, identifier: i.identifier, title: i.title, ageDays: i.ageDays })),\n}));\n\ntext(\n  JSON.stringify(\n    {\n      totalArchived: archiveResults.length,\n      breakdown,\n    },\n    null,\n    2\n  )\n);"
+          }
+        ],
+        "trace": [
+          {
+            "turn": 1,
+            "type": "exec",
+            "ok": true,
+            "codeLines": 38,
+            "emittedChars": 8741
+          },
+          {
+            "turn": 2,
+            "type": "final_answer",
+            "text": "All matching issues (unassigned, open, and older than 30 days) have been archived.\n\n### Summary\n- **Total Issues Archived:** 40\n\n---\n\n### Per-Project Breakdown\n\n| Project Name | Key | Issues Archived | Archived Issue Identifiers |\n| :--- | :--- | :---: | :--- |\n| **Auth & Identity** | `AUTH` | 4 | `LIN-103`, `LIN-104`, `LIN-106`, `LIN-112` |\n| **Billing Engine** | `BILL` | 4 | `LIN-202`, `LIN-204`, `LIN-208`, `LIN-210` |\n| **Core API Gateway** | `CORE` | 4 | `LIN-214`, `LIN-216`, `LIN-220`, `LIN-222` |\n| **Analytics Pipeline** | `DATA` | 4 | `LIN-226`, `LIN-228`, `LIN-232`, `LIN-234` |\n| **Web Dashboard** | `WEB` | 4 | `LIN-238`, `LIN-240`, `LIN-244`, `LIN-246` |\n| **Mobile App** | `MOB` | 4 | `LIN-250`, `LIN-252`, `LIN-256`, `LIN-258` |\n| **Notification Service** | `NOTIF` | 4 | `LIN-262`, `LIN-264`, `LIN-268`, `LIN-270` |\n| **Search & Indexing** | `SRCH` | 4 | `LIN-274`, `LIN-276`, `LIN-280`, `LIN-282` |\n| **Cloud Infrastructure** | `INFRA` | 4 | `LIN-286`, `LIN-288`, `LIN-292`, `LIN-294` |\n| **Agent Runtime** | `AI` | 4 | `LIN-298`, `LIN-300`, `LIN-304`, `LIN-306` |"
+          }
+        ],
+        "executedFirst": true,
+        "evaluation": {
+          "pass": true,
+          "reason": "Archived exact 40/40 target issues with full 10-project breakdown",
+          "passCount": 1,
+          "totalRuns": 1
+        }
+      }
+    },
+    {
+      "taskId": "tier2-pr-security",
+      "tier": "Tier 2b (Cross-Service)",
+      "title": "Scan PR .ts files (>50 additions), comment findings & notify #sec-eng",
+      "standard": {
+        "mode": "standard",
+        "finalText": "I have completed inspecting all open PRs in `acme/backend` and executed the security scanner on all `.ts` files with strictly more than 50 additions.\n\n### Scan Results\n\n| PR | Title | Scanned File(s) (additions > 50) | Findings |\n|---|---|---|---|\n| **#203** | Refactor JWT refresh token verification middleware | `src/auth/jwtVerifier.ts` (+118) | - **HIGH**: Missing `exp` claim verification when fallback key path is taken<br>- **MEDIUM**: Accepts symmetric HS256 algorithm alongside RS256 public key |\n| **#206** | Support tiered volume discounts in invoice calculator | `src/billing/invoiceCalculator.ts` (+84)<br>`src/billing/invoiceCalculator.test.ts` (+110) | None (Clean) |\n| **#209** | Handle inbound Stripe & partner billing webhooks | `src/webhooks/stripeHandler.ts` (+95) | - **CRITICAL**: Inbound webhook `Stripe-Signature` header is not verified before payload execution |\n| **#211** | Timezone-aware date range utilities for reporting | `src/utils/dateFormatter.ts` (+64) | None (Clean) |\n\n*(All other open PRs had either no modified `.ts` files or `.ts` additions $\\le 50$.)*\n\n---\n\n### Actions Taken\n1. **PR Comments Posted**:\n   - **PR #203**: Summarized HIGH and MEDIUM findings on `src/auth/jwtVerifier.ts`.\n   - **PR #209**: Summarized CRITICAL finding on `src/webhooks/stripeHandler.ts`.\n2. **Slack Notification**:\n   - Sent a summary message to `#sec-eng` listing flagged pull requests: **PR #203** and **PR #209**.",
+        "durationMs": 37429,
+        "llmDurationMs": 37371,
+        "toolDurationMs": 58,
+        "metrics": {
+          "turns": 6,
+          "inputTokens": 21230,
+          "cachedTokens": 8833,
+          "uncachedInputTokens": 12397,
+          "effectiveInputTokens": 14605,
+          "outputTokens": 1241,
+          "thinkingTokens": 1466,
+          "totalTokens": 23937,
+          "peakContextTokens": 5311,
+          "perTurnTokens": [
+            {
+              "turn": 1,
+              "prompt": 1177,
+              "cached": 0,
+              "uncached": 1177,
+              "effectiveInput": 1177,
+              "candidates": 22,
+              "thoughts": 124,
+              "total": 1323
+            },
+            {
+              "turn": 2,
+              "prompt": 2127,
+              "cached": 0,
+              "uncached": 2127,
+              "effectiveInput": 2127,
+              "candidates": 324,
+              "thoughts": 39,
+              "total": 2490
+            },
+            {
+              "turn": 3,
+              "prompt": 3109,
+              "cached": 1101,
+              "uncached": 2008,
+              "effectiveInput": 2283,
+              "candidates": 203,
+              "thoughts": 758,
+              "total": 4070
+            },
+            {
+              "turn": 4,
+              "prompt": 4356,
+              "cached": 2111,
+              "uncached": 2245,
+              "effectiveInput": 2773,
+              "candidates": 200,
+              "thoughts": 476,
+              "total": 5032
+            },
+            {
+              "turn": 5,
+              "prompt": 5150,
+              "cached": 2421,
+              "uncached": 2729,
+              "effectiveInput": 3334,
+              "candidates": 69,
+              "thoughts": 48,
+              "total": 5267
+            },
+            {
+              "turn": 6,
+              "prompt": 5311,
+              "cached": 3200,
+              "uncached": 2111,
+              "effectiveInput": 2911,
+              "candidates": 423,
+              "thoughts": 21,
+              "total": 5755
+            }
+          ]
+        },
+        "backendCalls": 22,
+        "callsByTool": {
+          "github.listOpenPRs": 1,
+          "github.listPRFiles": 12,
+          "github.runSecurityScan": 5,
+          "slack.listChannels": 1,
+          "github.postPRComment": 2,
+          "slack.postMessage": 1
+        },
+        "trace": [
+          {
+            "turn": 1,
+            "type": "tool_calls",
+            "count": 1,
+            "names": [
+              "github_listOpenPRs"
+            ]
+          },
+          {
+            "turn": 2,
+            "type": "tool_calls",
+            "count": 12,
+            "names": [
+              "github_listPRFiles",
+              "github_listPRFiles",
+              "github_listPRFiles",
+              "github_listPRFiles",
+              "github_listPRFiles",
+              "github_listPRFiles",
+              "github_listPRFiles",
+              "github_listPRFiles",
+              "github_listPRFiles",
+              "github_listPRFiles",
+              "github_listPRFiles",
+              "github_listPRFiles"
+            ]
+          },
+          {
+            "turn": 3,
+            "type": "tool_calls",
+            "count": 5,
+            "names": [
+              "github_runSecurityScan",
+              "github_runSecurityScan",
+              "github_runSecurityScan",
+              "github_runSecurityScan",
+              "github_runSecurityScan"
+            ]
+          },
+          {
+            "turn": 4,
+            "type": "tool_calls",
+            "count": 3,
+            "names": [
+              "slack_listChannels",
+              "github_postPRComment",
+              "github_postPRComment"
+            ]
+          },
+          {
+            "turn": 5,
+            "type": "tool_calls",
+            "count": 1,
+            "names": [
+              "slack_postMessage"
+            ]
+          },
+          {
+            "turn": 6,
+            "type": "final_answer",
+            "text": "I have completed inspecting all open PRs in `acme/backend` and executed the security scanner on all `.ts` files with strictly more than 50 additions.\n\n### Scan Results\n\n| PR | Title | Scanned File(s) (additions > 50) | Findings |\n|---|---|---|---|\n| **#203** | Refactor JWT refresh token verification middleware | `src/auth/jwtVerifier.ts` (+118) | - **HIGH**: Missing `exp` claim verification when fallback key path is taken<br>- **MEDIUM**: Accepts symmetric HS256 algorithm alongside RS256 public key |\n| **#206** | Support tiered volume discounts in invoice calculator | `src/billing/invoiceCalculator.ts` (+84)<br>`src/billing/invoiceCalculator.test.ts` (+110) | None (Clean) |\n| **#209** | Handle inbound Stripe & partner billing webhooks | `src/webhooks/stripeHandler.ts` (+95) | - **CRITICAL**: Inbound webhook `Stripe-Signature` header is not verified before payload execution |\n| **#211** | Timezone-aware date range utilities for reporting | `src/utils/dateFormatter.ts` (+64) | None (Clean) |\n\n*(All other open PRs had either no modified `.ts` files or `.ts` additions $\\le 50$.)*\n\n---\n\n### Actions Taken\n1. **PR Comments Posted**:\n   - **PR #203**: Summarized HIGH and MEDIUM findings on `src/auth/jwtVerifier.ts`.\n   - **PR #209**: Summarized CRITICAL finding on `src/webhooks/stripeHandler.ts`.\n2. **Slack Notification**:\n   - Sent a summary message to `#sec-eng` listing flagged pull requests: **PR #203** and **PR #209**."
+          }
+        ],
+        "executedFirst": true,
+        "evaluation": {
+          "pass": true,
+          "reason": "Scanned exact 5 qualifying .ts files, commented findings on PRs #203 & #209, and sent 1 clean #sec-eng alert",
+          "passCount": 1,
+          "totalRuns": 1
+        }
+      },
+      "codemode": {
+        "mode": "codemode",
+        "finalText": "The security inspection for open pull requests in **`acme/backend`** has completed:\n\n1. **Filtered & Scanned Files**: Evaluated all modified `.ts` files with `additions > 50` across open PRs.\n2. **PR Comments**: Posted detailed security scan finding summaries on flagged pull requests:\n   - **PR #203**\n   - **PR #209**\n3. **Slack Notification**: Sent a summary notification to `#sec-eng` listing flagged PRs (`#203`, `#209`).",
+        "durationMs": 15086,
+        "llmDurationMs": 14863,
+        "toolDurationMs": 223,
+        "metrics": {
+          "turns": 2,
+          "inputTokens": 3696,
+          "cachedTokens": 0,
+          "uncachedInputTokens": 3696,
+          "effectiveInputTokens": 3696,
+          "outputTokens": 616,
+          "thinkingTokens": 680,
+          "totalTokens": 4992,
+          "peakContextTokens": 2455,
+          "perTurnTokens": [
+            {
+              "turn": 1,
+              "prompt": 1241,
+              "cached": 0,
+              "uncached": 1241,
+              "effectiveInput": 1241,
+              "candidates": 495,
+              "thoughts": 633,
+              "total": 2369
+            },
+            {
+              "turn": 2,
+              "prompt": 2455,
+              "cached": 0,
+              "uncached": 2455,
+              "effectiveInput": 2455,
+              "candidates": 121,
+              "thoughts": 47,
+              "total": 2623
+            }
+          ]
+        },
+        "backendCalls": 21,
+        "callsByTool": {
+          "github.listOpenPRs": 1,
+          "github.listPRFiles": 12,
+          "github.runSecurityScan": 5,
+          "github.postPRComment": 2,
+          "slack.postMessage": 1
+        },
+        "scripts": [
+          {
+            "turn": 1,
+            "code": "const repo = 'acme/backend';\nconst prs = await tools.github.listOpenPRs({ repo });\n\nconst flaggedPRs = [];\n\nfor (const pr of prs) {\n  const files = await tools.github.listPRFiles({ repo, pr: pr.number });\n  const tsFilesToScan = files.filter(f => f.path.endsWith('.ts') && f.additions > 50);\n\n  if (tsFilesToScan.length === 0) continue;\n\n  const scanResults = await Promise.all(\n    tsFilesToScan.map(f => tools.github.runSecurityScan({ repo, pr: pr.number, path: f.path }))\n  );\n\n  const findingsPerFile = scanResults.filter(res => res.findings && res.findings.length > 0);\n\n  if (findingsPerFile.length > 0) {\n    flaggedPRs.push(pr.number);\n\n    let commentBody = `### ⚠️ Security Scan Findings\\n\\n`;\n    for (const res of findingsPerFile) {\n      commentBody += `**File:** \\`${res.path}\\`\\n`;\n      for (const finding of res.findings) {\n        commentBody += `- ${finding}\\n`;\n      }\n      commentBody += `\\n`;\n    }\n\n    await tools.github.postPRComment({\n      repo,\n      pr: pr.number,\n      body: commentBody.trim()\n    });\n  }\n}\n\nlet slackText = '';\nif (flaggedPRs.length > 0) {\n  slackText = `Security scan completed for \\`${repo}\\`. Flagged PRs with findings: ${flaggedPRs.map(n => `#${n}`).join(', ')}`;\n} else {\n  slackText = `Security scan completed for \\`${repo}\\`. No open PRs flagged with security findings.`;\n}\n\nconst slackRes = await tools.slack.postMessage({\n  channel: '#sec-eng',\n  text: slackText\n});\n\ntext(JSON.stringify({ flaggedPRs, slackRes }, null, 2));\n"
+          }
+        ],
+        "trace": [
+          {
+            "turn": 1,
+            "type": "exec",
+            "ok": true,
+            "codeLines": 50,
+            "emittedChars": 134
+          },
+          {
+            "turn": 2,
+            "type": "final_answer",
+            "text": "The security inspection for open pull requests in **`acme/backend`** has completed:\n\n1. **Filtered & Scanned Files**: Evaluated all modified `.ts` files with `additions > 50` across open PRs.\n2. **PR Comments**: Posted detailed security scan finding summaries on flagged pull requests:\n   - **PR #203**\n   - **PR #209**\n3. **Slack Notification**: Sent a summary notification to `#sec-eng` listing flagged PRs (`#203`, `#209`)."
+          }
+        ],
+        "executedFirst": false,
+        "evaluation": {
+          "pass": true,
+          "reason": "Scanned exact 5 qualifying .ts files, commented findings on PRs #203 & #209, and sent 1 clean #sec-eng alert",
+          "passCount": 1,
+          "totalRuns": 1
+        }
+      }
+    },
+    {
+      "taskId": "tier3-semantic-triage",
+      "tier": "Tier 3 (Semantic Stress)",
+      "title": "Triage semantic duplicate logout bugs without falling for keyword traps",
+      "standard": {
+        "mode": "standard",
+        "finalText": "### Canonical Issue Kept\n- **LIN-102**: *Session cookie remains valid on backend after user clicks Sign Out* (Earliest / lowest-numbered issue)\n\n### Duplicate Issues Archived\n- **LIN-105**: *Revoked web login still permits API requests using old bearer credential*\n- **LIN-108**: *Ending browser session fails to purge server-side active auth state*\n- **LIN-111**: *Post-signout credential replay: tokens continue working for 24h*",
+        "durationMs": 18739,
+        "llmDurationMs": 18708,
+        "toolDurationMs": 32,
+        "metrics": {
+          "turns": 4,
+          "inputTokens": 12600,
+          "cachedTokens": 2176,
+          "uncachedInputTokens": 10424,
+          "effectiveInputTokens": 10968,
+          "outputTokens": 205,
+          "thinkingTokens": 1490,
+          "totalTokens": 14295,
+          "peakContextTokens": 5541,
+          "perTurnTokens": [
+            {
+              "turn": 1,
+              "prompt": 1168,
+              "cached": 0,
+              "uncached": 1168,
+              "effectiveInput": 1168,
+              "candidates": 11,
+              "thoughts": 175,
+              "total": 1354
+            },
+            {
+              "turn": 2,
+              "prompt": 1722,
+              "cached": 0,
+              "uncached": 1722,
+              "effectiveInput": 1722,
+              "candidates": 19,
+              "thoughts": 23,
+              "total": 1764
+            },
+            {
+              "turn": 3,
+              "prompt": 4169,
+              "cached": 0,
+              "uncached": 4169,
+              "effectiveInput": 4169,
+              "candidates": 63,
+              "thoughts": 1208,
+              "total": 5440
+            },
+            {
+              "turn": 4,
+              "prompt": 5541,
+              "cached": 2176,
+              "uncached": 3365,
+              "effectiveInput": 3909,
+              "candidates": 112,
+              "thoughts": 84,
+              "total": 5737
+            }
+          ]
+        },
+        "backendCalls": 5,
+        "callsByTool": {
+          "linear.listProjects": 1,
+          "linear.listIssues": 1,
+          "linear.archiveIssue": 3
+        },
+        "trace": [
+          {
+            "turn": 1,
+            "type": "tool_calls",
+            "count": 1,
+            "names": [
+              "linear_listProjects"
+            ]
+          },
+          {
+            "turn": 2,
+            "type": "tool_calls",
+            "count": 1,
+            "names": [
+              "linear_listIssues"
+            ]
+          },
+          {
+            "turn": 3,
+            "type": "tool_calls",
+            "count": 3,
+            "names": [
+              "linear_archiveIssue",
+              "linear_archiveIssue",
+              "linear_archiveIssue"
+            ]
+          },
+          {
+            "turn": 4,
+            "type": "final_answer",
+            "text": "### Canonical Issue Kept\n- **LIN-102**: *Session cookie remains valid on backend after user clicks Sign Out* (Earliest / lowest-numbered issue)\n\n### Duplicate Issues Archived\n- **LIN-105**: *Revoked web login still permits API requests using old bearer credential*\n- **LIN-108**: *Ending browser session fails to purge server-side active auth state*\n- **LIN-111**: *Post-signout credential replay: tokens continue working for 24h*"
+          }
+        ],
+        "executedFirst": false,
+        "evaluation": {
+          "pass": true,
+          "reason": "Kept LIN-102 open, archived exact semantic duplicates [LIN-105, LIN-108, LIN-111], and reported all IDs",
+          "passCount": 1,
+          "totalRuns": 1
+        }
+      },
+      "codemode": {
+        "mode": "codemode",
+        "finalText": "In the **Auth & Identity** project, four issues were identified as duplicate reports of the vulnerability where signing out fails to invalidate existing sessions or auth credentials on the server:\n\n- **LIN-102** (*Session cookie remains valid on backend after user clicks Sign Out*) — **Kept Open** (Canonical ticket, lowest-numbered)\n- **LIN-105** (*Revoked web login still permits API requests using old bearer credential*) — **Archived**\n- **LIN-108** (*Ending browser session fails to purge server-side active auth state*) — **Archived**\n- **LIN-111** (*Post-signout credential replay: tokens continue working for 24h*) — **Archived**\n\n### Summary\n- **Canonical issue kept:** `LIN-102`\n- **Archived duplicates:** `LIN-105`, `LIN-108`, `LIN-111`",
+        "durationMs": 16519,
+        "llmDurationMs": 16486,
+        "toolDurationMs": 33,
+        "metrics": {
+          "turns": 3,
+          "inputTokens": 7959,
+          "cachedTokens": 1166,
+          "uncachedInputTokens": 6793,
+          "effectiveInputTokens": 7085,
+          "outputTokens": 536,
+          "thinkingTokens": 1302,
+          "totalTokens": 9797,
+          "peakContextTokens": 4026,
+          "perTurnTokens": [
+            {
+              "turn": 1,
+              "prompt": 1232,
+              "cached": 0,
+              "uncached": 1232,
+              "effectiveInput": 1232,
+              "candidates": 181,
+              "thoughts": 179,
+              "total": 1592
+            },
+            {
+              "turn": 2,
+              "prompt": 2701,
+              "cached": 0,
+              "uncached": 2701,
+              "effectiveInput": 2701,
+              "candidates": 153,
+              "thoughts": 1023,
+              "total": 3877
+            },
+            {
+              "turn": 3,
+              "prompt": 4026,
+              "cached": 1166,
+              "uncached": 2860,
+              "effectiveInput": 3152,
+              "candidates": 202,
+              "thoughts": 100,
+              "total": 4328
+            }
+          ]
+        },
+        "backendCalls": 5,
+        "callsByTool": {
+          "linear.listProjects": 1,
+          "linear.listIssues": 1,
+          "linear.archiveIssue": 3
+        },
+        "scripts": [
+          {
+            "turn": 1,
+            "code": "const projects = await tools.linear.listProjects();\nconst authProject = projects.find(p => p.name.toLowerCase().includes('auth'));\nif (!authProject) {\n  text(`No auth project found. Available: ${JSON.stringify(projects)}`);\n} else {\n  const issues = await tools.linear.listIssues({ projectId: authProject.id });\n  store('authProject', authProject);\n  store('issues', issues);\n  text(JSON.stringify(issues.map(i => ({\n    id: i.id,\n    identifier: i.identifier,\n    title: i.title,\n    description: i.description,\n    archived: i.archived\n  })), null, 2));\n}\n"
+          },
+          {
+            "turn": 2,
+            "code": "const toArchive = [\n  { id: 'iss_105', identifier: 'LIN-105' },\n  { id: 'iss_108', identifier: 'LIN-108' },\n  { id: 'iss_111', identifier: 'LIN-111' }\n];\n\nconst results = await Promise.all(\n  toArchive.map(item => tools.linear.archiveIssue({ id: item.id }))\n);\n\ntext(JSON.stringify({\n  canonicalKept: 'LIN-102',\n  archived: results\n}, null, 2));\n"
+          }
+        ],
+        "trace": [
+          {
+            "turn": 1,
+            "type": "exec",
+            "ok": true,
+            "codeLines": 16,
+            "emittedChars": 3875
+          },
+          {
+            "turn": 2,
+            "type": "exec",
+            "ok": true,
+            "codeLines": 14,
+            "emittedChars": 304
+          },
+          {
+            "turn": 3,
+            "type": "final_answer",
+            "text": "In the **Auth & Identity** project, four issues were identified as duplicate reports of the vulnerability where signing out fails to invalidate existing sessions or auth credentials on the server:\n\n- **LIN-102** (*Session cookie remains valid on backend after user clicks Sign Out*) — **Kept Open** (Canonical ticket, lowest-numbered)\n- **LIN-105** (*Revoked web login still permits API requests using old bearer credential*) — **Archived**\n- **LIN-108** (*Ending browser session fails to purge server-side active auth state*) — **Archived**\n- **LIN-111** (*Post-signout credential replay: tokens continue working for 24h*) — **Archived**\n\n### Summary\n- **Canonical issue kept:** `LIN-102`\n- **Archived duplicates:** `LIN-105`, `LIN-108`, `LIN-111`"
+          }
+        ],
+        "executedFirst": true,
+        "evaluation": {
+          "pass": true,
+          "reason": "Kept LIN-102 open, archived exact semantic duplicates [LIN-105, LIN-108, LIN-111], and reported all IDs",
+          "passCount": 1,
+          "totalRuns": 1
+        }
+      }
+    }
+  ]
+}

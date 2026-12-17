@@ -8,7 +8,7 @@ import path from "node:path";
 export const fmtInt = (n) => Math.round(Number(n ?? 0)).toLocaleString("en-US");
 
 export function pctDelta(base, next) {
-  if (!base) return "0%";
+  if (!base) return next ? "new" : "0%";
   const diff = ((next - base) / base) * 100;
   return `${diff > 0 ? "+" : ""}${diff.toFixed(0)}%`;
 }
@@ -226,7 +226,12 @@ export function saveBenchmarkResults(resultsDir, results, opts, totalTasksCount 
     /[^a-zA-Z0-9._-]/g,
     "_"
   );
-  const outPath = path.join(resultsDir, opts.smoke ? "smoke-latest.json" : `${safeBase}.json`);
+  // Timestamped so a re-run never overwrites an earlier (possibly committed) trace
+  const stamp = new Date().toISOString().replace(/\.\d+Z$/, "Z").replace(/[:]/g, "-");
+  const outPath = path.join(
+    resultsDir,
+    opts.smoke ? "smoke-latest.json" : `${safeBase}-${stamp}.json`
+  );
 
   const payload = JSON.stringify(
     {

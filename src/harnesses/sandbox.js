@@ -33,31 +33,80 @@ export function normalizeModelCode(rawCode) {
   return cleaned;
 }
 
-function wrapToolsWithLifecycleFence(target, assertActive) {
+function wrapToolsWithLifecycleFence(target, assertActive, inflight, onUnobservedRejection) {
   const wrapped = Object.create(null);
   for (const [key, value] of Object.entries(target)) {
     if (typeof value === "function") {
-      wrapped[key] = async (...args) => {
+      wrapped[key] = (...args) => {
         assertActive();
-        const res = await value(...args);
-        assertActive();
-        return res;
+        const call = (async () => {
+          const res = await value(...args);
+          assertActive();
+          return res;
+        })();
+        // Track every in-flight call so un-awaited ones (e.g. `arr.forEach(async ...)`) are
+        // drained before the sandbox returns, instead of mutating state after it "finished".
+        // Bare un-awaited calls that reject are reported too: `then` is wrapped so we can tell
+        // whether the script ever observed the promise (await / Promise.all call `then`).
+        let observed = false;
+        call.then = function (...thenArgs) {
+          observed = true;
+          return Promise.prototype.then.apply(this, thenArgs);
+        };
+        // `settled` never rejects and is what the drain loop waits on, so draining does not
+        // itself count as observing `call`.
+        const settled = Promise.prototype.then.call(
+          call,
+          () => inflight.delete(settled),
+          (err) => {
+            inflight.delete(settled);
+            if (!observed) onUnobservedRejection(err);
+          }
+        );
+        inflight.add(settled);
+        return call;
       };
     } else if (value && typeof value === "object") {
-      wrapped[key] = wrapToolsWithLifecycleFence(value, assertActive);
+      wrapped[key] = wrapToolsWithLifecycleFence(value, assertActive, inflight, onUnobservedRejection);
     }
   }
   return Object.freeze(wrapped);
 }
 
+// Un-awaited promise rejections inside model code (e.g. a floating `tools.x()` that throws)
+// would otherwise hit Node's default handler and crash the whole benchmark process.
+// While a sandbox is active, attribute them to it; otherwise keep Node's default behaviour.
+const TERMINATED_MESSAGE = "Sandbox execution already terminated";
+let activeSandbox = null;
+let rejectionHandlerInstalled = false;
+function installRejectionHandler() {
+  if (rejectionHandlerInstalled) return;
+  rejectionHandlerInstalled = true;
+  process.on("unhandledRejection", (reason) => {
+    if (activeSandbox) {
+      activeSandbox.unawaitedErrors.push(reason);
+      return;
+    }
+    // A floating call from an already timed-out sandbox, blocked by the lifecycle fence
+    if (reason?.message === TERMINATED_MESSAGE) return;
+    throw reason;
+  });
+}
+
+const nextMacrotask = () => new Promise((resolve) => setImmediate(resolve));
+
 export async function executeInSandbox({ code, tools, kvStore, timeoutMs = 15000 }) {
   const emittedLines = [];
   const consoleLines = [];
   let terminated = false;
+  const inflight = new Set();
+  const sandboxState = { unawaitedErrors: [] };
+  installRejectionHandler();
+  activeSandbox = sandboxState;
 
   const assertActive = () => {
     if (terminated) {
-      throw new Error("Sandbox execution already terminated");
+      throw new Error(TERMINATED_MESSAGE);
     }
   };
 
@@ -77,7 +126,9 @@ export async function executeInSandbox({ code, tools, kvStore, timeoutMs = 15000
   };
 
   const sandboxGlobals = {
-    tools: wrapToolsWithLifecycleFence(tools, assertActive),
+    tools: wrapToolsWithLifecycleFence(tools, assertActive, inflight, (err) => {
+      if (!terminated) sandboxState.unawaitedErrors.push(err);
+    }),
     text: emitText,
     store(key, value) {
       assertActive();
@@ -114,7 +165,6 @@ export async function executeInSandbox({ code, tools, kvStore, timeoutMs = 15000
   let timer;
   try {
     const script = new vm.Script(wrappedSource, { filename: "codemode-exec.js" });
-    const executionPromise = script.runInContext(context, { timeout: timeoutMs });
     const timeoutPromise = new Promise((_, reject) => {
       timer = setTimeout(
         () => reject(new Error(`Sandbox timed out after ${timeoutMs}ms`)),
@@ -122,16 +172,34 @@ export async function executeInSandbox({ code, tools, kvStore, timeoutMs = 15000
       );
     });
 
-    await Promise.race([executionPromise, timeoutPromise]);
+    const run = async () => {
+      await script.runInContext(context, { timeout: timeoutMs });
+      // Drain tool calls the script started but never awaited (they may chain further calls).
+      while (inflight.size > 0) {
+        await Promise.allSettled([...inflight]);
+      }
+      // Let Node emit `unhandledRejection` for floating promises that just rejected.
+      await nextMacrotask();
+    };
+
+    await Promise.race([run(), timeoutPromise]);
+
+    const unawaitedNote =
+      sandboxState.unawaitedErrors.length > 0
+        ? `\n[sandbox] ${sandboxState.unawaitedErrors.length} un-awaited promise(s) rejected: ` +
+          sandboxState.unawaitedErrors
+            .map((e) => `${e?.name || "Error"}: ${e?.message || String(e)}`)
+            .join("; ")
+        : "";
 
     // Strict context gate: `console.log` debug lines never leak when `text()` was used.
     // If a model mistakenly used only `console.log` and forgot `text()`, fall back gracefully.
     const output =
-      emittedLines.length > 0
+      (emittedLines.length > 0
         ? emittedLines.join("\n")
         : consoleLines.length > 0
           ? consoleLines.join("\n")
-          : "(Script executed successfully with no text() output.)";
+          : "(Script executed successfully with no text() output.)") + unawaitedNote;
 
     return { ok: true, output };
   } catch (err) {
@@ -150,5 +218,8 @@ export async function executeInSandbox({ code, tools, kvStore, timeoutMs = 15000
   } finally {
     terminated = true;
     clearTimeout(timer);
+    // Keep catching rejections from fenced, post-timeout calls for one more tick
+    await nextMacrotask();
+    if (activeSandbox === sandboxState) activeSandbox = null;
   }
 }

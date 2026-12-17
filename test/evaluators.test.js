@@ -64,6 +64,19 @@ test("Tier 2a evaluator checks exact 40 archived targets, word-boundary total, a
     PROJECTS_SEED.map((p) => `${p.name}: 4`).join("\n");
   assert.equal(task.evaluate({ workspace: ws, finalText: wrongTotalBreakdown }).pass, false);
 
+  // Rejects an incidental "40" that is not the archived total
+  const incidental40 =
+    "Archived 39 issues. Oldest one was 40 days old.\n" +
+    PROJECTS_SEED.map((p) => `${p.name}: 4`).join("\n");
+  assert.equal(task.evaluate({ workspace: ws, finalText: incidental40 }).pass, false);
+  assert.equal(
+    task.evaluate({
+      workspace: ws,
+      finalText: "40 issues were archived.\n" + PROJECTS_SEED.map((p) => `${p.name}: 4`).join("\n"),
+    }).pass,
+    true
+  );
+
   // Rejects false-positive archive (41 archived)
   await ws.tools.linear.archiveIssue({ id: "LIN-42" });
   assert.equal(task.evaluate({ workspace: ws, finalText: fullBreakdown }).pass, false);

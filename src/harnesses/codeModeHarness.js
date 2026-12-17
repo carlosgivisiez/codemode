@@ -27,7 +27,7 @@ export async function runCodeModeHarness({
   thinkingLevel = null,
   taskPrompt,
   workspace,
-  maxTurns = 10,
+  maxTurns = 15, // same budget as the Standard harness
   sandboxTimeoutMs = 15000,
   verbose = false,
 }) {

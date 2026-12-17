@@ -45,6 +45,8 @@ The source tree is split into small, single-purpose modules so you can study the
 
 ## Quick Start
 
+Requires **Node.js >= 22.9** (`npm run bench` uses `--env-file-if-exists`). With nvm: `nvm install && nvm use` (reads `.nvmrc`).
+
 1. Install dependencies and configure your Gemini API key:
 
 ```bash
@@ -65,6 +67,8 @@ npm run bench:smoke
 ```bash
 npm run bench
 ```
+
+Each live run writes a timestamped trace to `results/<model>[-thinking][-latN][-task-X]-<UTC timestamp>.json` (earlier traces are never overwritten) and, for full 4-tier runs, also refreshes `results/latest.json`.
 
 ### CLI Flags
 
@@ -117,15 +121,27 @@ npm run bench -- --task=tier2-linear-fanout --strict --show-code
 | `gemini-3.5-flash-lite` (`thinking=HIGH`) | 3/4 | **4/4** | `93,128 -> 17,577` (**`-81%`**) | `72,018 -> 17,577` (**`-76%`**) | `15 -> 9` (`-40%`) | **Standard** failed Tier 2a (41/40 archived: 1 attention false positive). |
 | `gemini-3.5-flash-lite` (default) | 2/4 | **4/4** | `82,080 -> 20,658` (**`-75%`**) | `62,877 -> 20,658` (**`-67%`**) | `15 -> 10` (`-33%`) | **Standard** failed Tier 2a (47/40 archived) & Tier 2b (scanned `eslint.config.mjs` & `README.md`, missed `PR #211`). |
 | `gemini-3.1-flash-lite` (default) | 3/4 | 3/4 | `85,198 -> 11,044` (**`-87%`**) | `67,097 -> 11,044` (**`-84%`**) | `16 -> 8` (`-50%`) | **Standard** failed Tier 2a (39/40 archived); **Code Mode** failed Tier 3 (wrote a 1-turn keyword filter that hit traps `LIN-103` & `LIN-106`). |
+| `gemini-3.8-flash` (default) | **4/4** | **4/4** | `95,488 -> 20,120` (**`-79%`**) | `68,491 -> 19,246` (**`-72%`**) | `16 -> 9` (`-44%`) | No failures. **Standard** passed Tier 2a (40/40) but needed ~59k input tokens vs ~5.8k in Code Mode (`-90%`) and 42.5s vs 11.0s (`-74%`). |
+| `gemini-3.8-flash` (default, run 2, after harness fixes) | **4/4** | **4/4** | `90,915 -> 19,217` (**`-79%`**) | `66,301 -> 18,341` (**`-72%`**) | `15 -> 9` (`-40%`) | No failures; token savings reproduce run 1 exactly. Wall-time gain shrank to `-15%` because one Code Mode Tier 2a LLM call took 38.7s (API latency; sandbox time 0.1s). Trace: `results/gemini-3.8-flash-2026-12-17T15-39-32Z.json`. |
+| `gemini-3.5-flash-lite` (default, run 2) | 2/4 | 3/4 | `86,533 -> 42,344` (**`-51%`**) | `67,027 -> 37,865` (**`-44%`**) | `16 -> 16` (`0%`) | Same config as row 2, re-run on a later date. **Standard** failed Tier 2a (44/40 archived, 5 missed, 9 false positives) & Tier 2b (scanned non-`.ts` files). **Code Mode** failed Tier 3 (also archived canonical `LIN-102`, ~34k tokens). Trace: `results/gemini-3.5-flash-lite-run2.json`. |
 
 ---
 
 ## Key Empirical Findings & Nuances
 
 1. **Where the 75%–87% token savings actually come from**: At a small 14-tool catalog, Code Mode's Turn 1 prompt is actually **+1% to +6% larger** than Standard Mode (`Tier 1`) because `.d.ts` embeds full return types alongside sandbox rules (upfront schema compression only appears on larger 50+ tool MCP catalogs). Code Mode's massive savings come from **turn compression** (chaining dependent calls without re-sending conversation history) and **explicit context filtering via `text()`** (keeping ~27k–32k tokens of intermediate JSON payloads out of context).
-2. **Deterministic filtering beats LLM attention at scale**: Across *all three* model runs, Standard Mode failed Tier 2a (`39/40`, `47/40`, `41/40`) when filtering 120 raw JSON objects in attention—even with `thinking=HIGH`. Code Mode delegated filtering to `issues.filter(i => !i.assignee && i.ageDays > 30)` and achieved **40/40 (`100%`)** in every run.
-3. **The Semantic Regex Trap (Tier 3)**: Code Mode is *not* free of failure modes. On `gemini-3.1-flash-lite`, the model bypassed LLM reading comprehension and wrote a 1-shot keyword filter (`['logout', 'sign out', 'session', 'invalidate']`), falsely archiving UI distractors `LIN-103` and `LIN-106`. Stronger models (`gemini-3.5-flash-lite`) naturally used a 2-turn `Probe -> Judge -> Act` pattern—printing descriptions via `text()` in Turn 1, reasoning semantically, and archiving the exact 3 duplicates in Turn 2.
+2. **Deterministic filtering beats LLM attention at scale**: Across all three *lite* model runs, Standard Mode failed Tier 2a (`39/40`, `47/40`, `41/40`) when filtering 120 raw JSON objects in attention—even with `thinking=HIGH`. Code Mode delegated filtering to `issues.filter(i => !i.assignee && i.ageDays > 30)` and achieved **40/40 (`100%`)** in every run. The stronger `gemini-3.8-flash` closes the accuracy gap (Standard also hit 40/40), but the cost gap remains: `59,122 -> 5,824` input tokens (`-90%`) and `42.5s -> 11.0s` on Tier 2a. A better model fixes Standard Mode's accuracy, not its context growth.
+3. **The Semantic Regex Trap (Tier 3)**: Code Mode is *not* free of failure modes. On `gemini-3.1-flash-lite`, the model bypassed LLM reading comprehension and wrote a 1-shot keyword filter (`['logout', 'sign out', 'session', 'invalidate']`), falsely archiving UI distractors `LIN-103` and `LIN-106`. Stronger models (`gemini-3.5-flash-lite`, `gemini-3.8-flash`) naturally used a 2-turn `Probe -> Judge -> Act` pattern—printing descriptions via `text()` in Turn 1, reasoning semantically, and archiving the exact 3 duplicates in Turn 2.
 4. **Concurrency under realistic network latency (`--latency=250`)**: Standard Mode executes per-turn tool batches via `Promise.all` (`~1.0s` tool wait across 4 batches at `250ms`/call), whereas models in Code Mode sometimes write sequential `for ... of` `await` loops (`~12.8s` tool wait across 51 calls at `250ms`/call, though pure LLM inference time still drops from `36.8s` to `6.8s`). Prompting or linting for `Promise.all` is essential when underlying HTTP APIs have high latency.
+5. **Single runs are noisy**: Re-running `gemini-3.5-flash-lite` with identical settings flipped Code Mode's Tier 3 from PASS to FAIL and halved its token savings (`-75%` -> `-51%`), while Standard Mode's failures moved between different false positives. Treat single-run pass counts as indicative; use `--runs=N` before drawing conclusions about accuracy.
+
+6. **Prompt asymmetry (by design, disclose when citing results)**: Both harnesses share the task prompt and turn budget (15), but Code Mode's `exec` description and system prompt carry Code-Mode-specific guidance: `Promise.all` for fan-out and `text()`-only output (both recommended practices in the [source article](https://www.philschmid.de/code-mode)), plus a hint to inspect natural-language text via `text()` before mutating state on semantic tasks. That last hint is this project's addition, not from the article, and plausibly helps Code Mode on Tier 3. Standard Mode needs no equivalent because every raw payload already enters its context.
+
+## Sandbox Semantics
+
+- **Un-awaited tool calls are drained**: calls the script starts but never awaits (e.g. `items.forEach(async (i) => await tools.linear.archiveIssue(...))`) finish *before* `exec` returns, so their mutations are visible to the evaluator and the next turn rather than racing in the background.
+- **Un-awaited rejections are reported, not fatal**: a floating promise that rejects is appended to the `exec` output as `[sandbox] N un-awaited promise(s) rejected: ...` so the model can self-correct; it no longer crashes the benchmark process.
+- **Timeouts**: after the timeout no *new* tool call can start (lifecycle fence). A call already in flight when the timeout fires completes, like an HTTP request that was already sent.
 
 ## Security Note on `node:vm`
 

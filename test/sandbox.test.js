@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 
 import { executeInSandbox, normalizeModelCode } from "../src/harnesses/sandbox.js";
 import { createMockWorkspace } from "../src/backend/workspace.js";
@@ -147,4 +148,67 @@ test("sandbox fences post-timeout dangling async scripts from mutating workspace
   const lin42 = ws.state.issues.find((i) => i.identifier === "LIN-42");
   assert.equal(lin42.archived, false);
   assert.equal(kvStore.has("lateWrite"), false);
+});
+
+test("sandbox drains un-awaited forEach(async) tool calls before returning", async () => {
+  const ws = createMockWorkspace({ latencyMs: 10 });
+  const res = await executeInSandbox({
+    code: `
+      const issues = await tools.linear.listIssues({ projectId: "proj_2" });
+      issues.slice(0, 3).forEach(async (i) => { await tools.linear.archiveIssue({ id: i.id }); });
+      text("fired 3 archives");
+    `,
+    tools: ws.tools,
+    kvStore: new Map(),
+  });
+
+  assert.equal(res.ok, true);
+  assert.equal(res.output, "fired 3 archives");
+  // All 3 mutations completed while the sandbox was still active (not after it returned)
+  assert.equal(ws.state.issues.filter((i) => i.archived).length, 3);
+});
+
+test("sandbox reports un-awaited rejections instead of crashing the process", async () => {
+  const ws = createMockWorkspace({ latencyMs: 0 });
+  const bare = await executeInSandbox({
+    code: `tools.linear.getIssue({ identifier: "LIN-999" }); text("done");`,
+    tools: ws.tools,
+    kvStore: new Map(),
+  });
+  assert.equal(bare.ok, true);
+  assert.match(bare.output, /^done\n\[sandbox\] 1 un-awaited promise\(s\) rejected: Error: Issue not found: LIN-999$/);
+
+  // A rejecting floating async callback surfaces as a process-level `unhandledRejection`,
+  // which node:test intercepts itself, so check this case in a clean child process.
+  const child = spawnSync(
+    process.execPath,
+    [
+      "--input-type=module",
+      "-e",
+      `
+      import { executeInSandbox } from "./src/harnesses/sandbox.js";
+      import { createMockWorkspace } from "./src/backend/workspace.js";
+      const res = await executeInSandbox({
+        code: '["LIN-998"].forEach(async (id) => { await tools.linear.getIssue({ identifier: id }); }); text("done");',
+        tools: createMockWorkspace({ latencyMs: 0 }).tools,
+        kvStore: new Map(),
+      });
+      await new Promise((r) => setTimeout(r, 50));
+      console.log(JSON.stringify(res));
+      `,
+    ],
+    { encoding: "utf8" }
+  );
+  assert.equal(child.status, 0, child.stderr);
+  const floatingAsync = JSON.parse(child.stdout);
+  assert.equal(floatingAsync.ok, true);
+  assert.match(floatingAsync.output, /un-awaited promise\(s\) rejected: Error: Issue not found: LIN-998/);
+
+  // An awaited-and-caught failure is the script's own business: no extra note
+  const caught = await executeInSandbox({
+    code: `try { await tools.linear.getIssue({ identifier: "LIN-997" }); } catch { text("handled"); }`,
+    tools: ws.tools,
+    kvStore: new Map(),
+  });
+  assert.equal(caught.output, "handled");
 });

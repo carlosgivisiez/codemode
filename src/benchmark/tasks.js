@@ -81,8 +81,12 @@ export const BENCHMARK_TASKS = [
       const missed = [...EXPECTED_STALE_UNASSIGNED_IDS].filter((id) => !archivedIds.has(id));
       const falsePositives = [...archivedIds].filter((id) => !EXPECTED_STALE_UNASSIGNED_IDS.has(id));
 
-      // Require word-boundary `40` (so incidental `LIN-240` does not count as reporting total=40)
-      const mentionsTotal = hasWordNumber(rawText, EXPECTED_STALE_UNASSIGNED_IDS.size);
+      // Require `40` stated as the archived total: word-boundary (so `LIN-240` does not count)
+      // and next to "total"/"archived"/"issues" (so an incidental `ageDays 40` does not count)
+      const n = EXPECTED_STALE_UNASSIGNED_IDS.size;
+      const mentionsTotal =
+        new RegExp(`(total|archiv)[^.\\n]{0,40}\\b${n}\\b`, "i").test(rawText) ||
+        new RegExp(`\\b${n}\\b[^.\\n]{0,40}(issues|archiv|total)`, "i").test(rawText);
 
       // Verify per-project breakdown mentions all 10 projects (by project name, key, or id)
       const missingProjects = PROJECTS_SEED.filter(
@@ -125,12 +129,14 @@ export const BENCHMARK_TASKS = [
       const comments = workspace.state.prComments;
       const pr203Comments = comments.filter((c) => c.pr === 203);
       const pr209Comments = comments.filter((c) => c.pr === 209);
+      // Comments must summarize an actual finding, not just name the file
+      // (`\bexp\b` so words like "expected" or "explanation" do not count)
       const pr203HasFinding =
         pr203Comments.length === 1 &&
-        /exp|hs256|jwtverifier/i.test(pr203Comments[0].body);
+        /\bexp\b|hs256/i.test(pr203Comments[0].body);
       const pr209HasFinding =
         pr209Comments.length === 1 &&
-        /stripe-signature|signature|stripehandler/i.test(pr209Comments[0].body);
+        /signature/i.test(pr209Comments[0].body);
       const exactPRComments =
         comments.length === 2 && pr203HasFinding && pr209HasFinding;
 
